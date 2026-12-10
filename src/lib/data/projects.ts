@@ -38,17 +38,6 @@ export const webProjects: Project[] = [
 		category: 'web'
 	},
 	{
-		id: 'web-3',
-		title: 'Custom AVL',
-		slug: 'custom-avl',
-		description: 'Custom AVL is a local Asheville, NC business bringing creative visions to life through high-quality custom printing and apparel. Complete merchandise solutions for businesses, bands, breweries, and organizations. From concept to delivery, we handle it all.',
-		image: '/preview/custom-avl.webp',
-		techStack: ['E-commerce', 'Client-focused', 'Bulk Orders', 'Apparel Customization'],
-		liveUrl: 'https://www.customavl.com',
-		featured: true,
-		category: 'web'
-	},
-	{
 		id: 'web-4',
 		title: 'LIVE FREE DYE HARD',
 		slug: 'live-free-dye-hard',
@@ -57,29 +46,6 @@ export const webProjects: Project[] = [
 		techStack: ['E-commerce', 'Hand-crafted Goods'],
 		liveUrl: 'https://www.livefreedyehard.com/',
 		featured: false,
-		category: 'web'
-	},
-	{
-		id: 'web-6',
-		title: 'Veilwriter',
-		slug: 'veilwriter',
-		description: 'Veilwriter is a minimalist, privacy-first web app for writing and protecting personal text — journal entries, notes, or ideas — without accounts, ads, or tracking. Everything happens client-side. Users type into a simple text area that can instantly mask content behind symbols, keeping screens private.',
-		image: '/preview/veilwriter.webp',
-		techStack: ['App', 'Fun', 'Utility'],
-		liveUrl: 'https://veilwriter.yggdrasil.quest/',
-		featured: false,
-		category: 'web'
-	},
-	{
-		id: 'web-7',
-		title: 'Guessemon',
-		slug: 'web game',
-		description: 'A fun project to learn new things. Wordle meets Pokémon! Challenges players to guess the name of a randomly selected Pokémon. On page load, a random Pokémon is fetched from PokéAPI , and its name is set as the answer to the word puzzle. Three leagues to play based on your knowledge of the Pokemon Generations.',
-		image: '/preview/guessemon.webp',
-		techStack: ['Svelte 5', 'TypeScript', 'Node.js', 'PokéAPI'],
-		liveUrl: 'https://guessemon.com',
-		repoUrl: 'https://github.com/parallaxrealms/guessemon-sv5',
-		featured: true,
 		category: 'web'
 	}
 ];

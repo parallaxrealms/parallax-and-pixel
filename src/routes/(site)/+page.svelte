@@ -202,32 +202,8 @@
 	<AboutTerminal />
 </div>
 
-<!-- SECTION 3: Web Projects -->
+<!-- SECTION 3: Game Projects -->
 <section id="projects" class="bg-black py-24">
-	<div class="mx-auto w-full max-w-screen-2xl px-8">
-		<div class="mb-12 flex items-center justify-between">
-			<h2 class="text-4xl text-slate-100 md:text-5xl">
-				<span class="font-rubik text-accent-primary">Web</span>
-				<span class="font-fade">Projects</span>
-			</h2>
-			<a
-				href="/web"
-				class="flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-accent-primary"
-			>
-				View All
-			</a>
-		</div>
-
-		<div class="grid gap-6 md:grid-cols-3">
-			{#each featuredWebProjects as project (project.id)}
-				<ProjectCard {project} variant="compact" />
-			{/each}
-		</div>
-	</div>
-</section>
-
-<!-- SECTION 5: Game Projects -->
-<section class="border-y border-slate-800 bg-slate-900/50 py-24">
 	<div class="mx-auto w-full max-w-screen-2xl px-8">
 		<div class="mb-12 flex items-center justify-between">
 			<h2 class="text-4xl text-slate-100 md:text-5xl">
@@ -244,6 +220,30 @@
 
 		<div class="grid gap-6 md:grid-cols-3">
 			{#each featuredGameProjects as project (project.id)}
+				<ProjectCard {project} variant="compact" />
+			{/each}
+		</div>
+	</div>
+</section>
+
+<!-- SECTION 4: Web Projects -->
+<section class="border-y border-slate-800 bg-slate-900/50 py-24">
+	<div class="mx-auto w-full max-w-screen-2xl px-8">
+		<div class="mb-12 flex items-center justify-between">
+			<h2 class="text-4xl text-slate-100 md:text-5xl">
+				<span class="font-rubik text-accent-primary">Web</span>
+				<span class="font-fade">Projects</span>
+			</h2>
+			<a
+				href="/web"
+				class="flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-accent-primary"
+			>
+				View All
+			</a>
+		</div>
+
+		<div class="grid gap-6 md:grid-cols-3">
+			{#each featuredWebProjects as project (project.id)}
 				<ProjectCard {project} variant="compact" />
 			{/each}
 		</div>
