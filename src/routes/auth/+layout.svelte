@@ -30,7 +30,8 @@
 	<!-- Three.js lab scene - transparent canvas layered OVER the globe, with the
 	     tint/vignette/scanline overlay stack handled internally via HERO_SCENE_CONFIG. -->
 	<div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[6]">
-		<ModelScene config={HERO_SCENE_CONFIG} />
+		<!-- Model switched off for now: remove `overlayOnly` to bring it back -->
+		<ModelScene config={HERO_SCENE_CONFIG} overlayOnly />
 	</div>
 
 	<!-- Content -->

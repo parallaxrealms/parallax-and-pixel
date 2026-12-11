@@ -18,7 +18,13 @@
 	import { browser } from '$app/environment';
 	import type { ModelSceneHandle, ModelSceneProps } from './types';
 
-	let { config, onReady, onHandle, class: className = '' }: ModelSceneProps = $props();
+	let {
+		config,
+		onReady,
+		onHandle,
+		overlayOnly = false,
+		class: className = ''
+	}: ModelSceneProps = $props();
 
 	let canvas: HTMLCanvasElement | null = $state(null);
 	let handle: ModelSceneHandle | null = $state(null);
@@ -28,7 +34,8 @@
 	let fadeMs = $state(1200);
 
 	onMount(() => {
-		if (!browser || !canvas) return;
+		// overlayOnly: no canvas, and three.js is never loaded
+		if (!browser || !canvas || overlayOnly) return;
 
 		let destroyed = false;
 		let local: ModelSceneHandle | null = null;
@@ -126,11 +133,13 @@
 </script>
 
 <div class="pointer-events-none absolute inset-0 overflow-hidden {className}">
-	<canvas
-		bind:this={canvas}
-		class="absolute inset-0 block h-full w-full"
-		style="opacity: {canvasVisible ? 1 : 0}; transition: opacity {fadeMs}ms ease-out;"
-	></canvas>
+	{#if !overlayOnly}
+		<canvas
+			bind:this={canvas}
+			class="absolute inset-0 block h-full w-full"
+			style="opacity: {canvasVisible ? 1 : 0}; transition: opacity {fadeMs}ms ease-out;"
+		></canvas>
+	{/if}
 
 	{#if tintStyle}
 		<div aria-hidden="true" class="absolute inset-0" style={tintStyle}></div>

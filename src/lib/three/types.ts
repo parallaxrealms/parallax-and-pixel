@@ -206,6 +206,11 @@ export interface ModelSceneProps {
 	onReady?: () => void;
 	onHandle?: (handle: ModelSceneHandle) => void;
 	class?: string;
+	/**
+	 * Draw only the CSS overlay (tint, vignette, scanlines) and skip the 3D
+	 * scene entirely — three.js is not loaded.
+	 */
+	overlayOnly?: boolean;
 }
 
 /**

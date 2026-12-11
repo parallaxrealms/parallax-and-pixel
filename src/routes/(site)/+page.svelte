@@ -119,11 +119,11 @@
 		/>
 	</div>
 
-	<!-- Three.js lab scene - transparent canvas layered OVER the globe, so the
-	     model + overlay (tint/vignette/scanlines, tuned in /lab via
-	     HERO_SCENE_CONFIG.overlay) composite on top of the orb/fresnel. -->
+	<!-- Hero overlay (tint, vignette, scanlines - tuned in /lab via
+	     HERO_SCENE_CONFIG.overlay), layered over the globe. The three.js model
+	     is switched off for now: remove `overlayOnly` to bring it back. -->
 	<div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[6]">
-		<ModelScene config={HERO_SCENE_CONFIG} />
+		<ModelScene config={HERO_SCENE_CONFIG} overlayOnly />
 	</div>
 
 	<div class="relative z-10 flex min-h-dvh items-center px-5 py-16 sm:px-6">
