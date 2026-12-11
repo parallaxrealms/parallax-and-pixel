@@ -24,7 +24,9 @@
 		loading="lazy"
 		decoding="async"
 		class="block h-auto w-full"
-		style:image-rendering={artwork.category === 'pixel' ? 'pixelated' : null}
+		style:image-rendering={artwork.category === 'pixel-art'
+			? 'pixelated'
+			: null}
 	/>
 
 	{#if artwork.category === '3d'}
@@ -38,7 +40,9 @@
 	<span
 		class="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col bg-gradient-to-t from-black/90 to-transparent px-3 pt-8 pb-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
 	>
-		<span class="text-sm text-slate-100" aria-hidden="true">{artwork.title}</span>
+		<span class="text-sm text-slate-100" aria-hidden="true">
+			{artwork.title}
+		</span>
 		<span class="text-[10px] tracking-[0.2em] text-slate-400 uppercase">
 			{artCategoryLabel(artwork.category)}
 		</span>
