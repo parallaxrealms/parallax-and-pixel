@@ -7,16 +7,16 @@
 </script>
 
 <section
-	class="terminal-section relative min-h-screen overflow-hidden bg-black"
+	class="terminal-section relative min-h-dvh overflow-hidden bg-black"
 >
 	<!-- Radial vignette -->
 	<div aria-hidden="true" class="vignette"></div>
 
 	<div
-		class="relative z-10 mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center px-6 py-24"
+		class="relative z-10 mx-auto flex min-h-dvh max-w-3xl flex-col items-center justify-center px-4 py-16 sm:px-6 md:py-24"
 	>
 		<!-- CRT frame -->
-		<div class="crt-frame w-full border border-cyan-800/40 p-8 md:p-12">
+		<div class="crt-frame w-full border border-cyan-800/40 p-5 sm:p-8 md:p-12">
 			<!-- Avatar -->
 			<div class="mb-8 flex justify-center">
 				<div class="avatar-ring h-32 w-32 overflow-hidden rounded-full">

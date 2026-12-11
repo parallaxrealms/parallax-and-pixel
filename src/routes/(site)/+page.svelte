@@ -103,7 +103,7 @@
 
 <main id="main" tabindex="-1" class="focus:outline-none">
 <!-- SECTION 1: Hero -->
-<section id="home" class="relative min-h-screen overflow-hidden bg-black">
+<section id="home" class="relative min-h-dvh overflow-hidden bg-black">
 	<!-- Animated gradient background -->
 	<div
 		aria-hidden="true"
@@ -126,7 +126,7 @@
 		<ModelScene config={HERO_SCENE_CONFIG} />
 	</div>
 
-	<div class="relative z-10 flex min-h-screen items-center px-6">
+	<div class="relative z-10 flex min-h-dvh items-center px-5 py-16 sm:px-6">
 		<div class="mx-auto w-full max-w-6xl">
 			<!-- Title - Full Width -->
 			<div class="mb-12 text-center">
@@ -149,7 +149,7 @@
 			<!-- Two Column: CTA & Latest Posts -->
 			<div class="mt-12 grid items-start gap-8 md:grid-cols-2">
 				<!-- Left: CTA -->
-				<div class="flex flex-wrap justify-center gap-4 md:justify-start mt-32">
+				<div class="flex flex-wrap justify-center gap-4 md:mt-32 md:justify-start">
 					<Button
 						href="#projects"
 						class="bg-accent-primary hover:bg-accent-primary/80 text-slate-900"
@@ -216,8 +216,8 @@
 </div>
 
 <!-- SECTION 3: Game Projects -->
-<section id="projects" class="bg-black py-24">
-	<div class="mx-auto w-full max-w-screen-2xl px-8">
+<section id="projects" class="bg-black py-16 md:py-24">
+	<div class="mx-auto w-full max-w-screen-2xl px-5 sm:px-8">
 		<div class="mb-12 flex items-center justify-between">
 			<h2 class="text-4xl text-slate-100 md:text-5xl">
 				<span class="font-rubik text-accent-highlight">Game</span>
@@ -240,8 +240,8 @@
 </section>
 
 <!-- SECTION 4: Web Projects -->
-<section class="border-y border-slate-800 bg-slate-900/50 py-24">
-	<div class="mx-auto w-full max-w-screen-2xl px-8">
+<section class="border-y border-slate-800 bg-slate-900/50 py-16 md:py-24">
+	<div class="mx-auto w-full max-w-screen-2xl px-5 sm:px-8">
 		<div class="mb-12 flex items-center justify-between">
 			<h2 class="text-4xl text-slate-100 md:text-5xl">
 				<span class="font-rubik text-accent-primary">Web</span>
@@ -265,8 +265,8 @@
 
 <!-- SECTION 5: Art (hidden until there is featured artwork) -->
 {#if featuredArtworks.length > 0}
-	<section class="bg-black py-24">
-		<div class="mx-auto w-full max-w-screen-2xl px-8">
+	<section class="bg-black py-16 md:py-24">
+		<div class="mx-auto w-full max-w-screen-2xl px-5 sm:px-8">
 			<div class="mb-12 flex items-center justify-between">
 				<h2 class="text-4xl text-slate-100 md:text-5xl">
 					<span class="font-rubik text-accent-secondary">Art</span>
@@ -286,7 +286,7 @@
 {/if}
 
 <!-- SECTION 6: Contact -->
-<section id="contact" class="bg-black py-24">
+<section id="contact" class="bg-black py-16 md:py-24">
 	<div class="mx-auto max-w-2xl px-6">
 		<div class="mb-12 text-center">
 			<h2 class="text-4xl text-slate-100 md:text-5xl">

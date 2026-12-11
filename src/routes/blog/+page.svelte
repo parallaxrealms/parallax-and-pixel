@@ -60,7 +60,7 @@
 	ogImage="/preview/self_circle.webp"
 />
 
-<div class="min-h-screen bg-slate-950">
+<div class="min-h-dvh bg-slate-950">
 	<!-- Header -->
 	<header class="border-b border-slate-800 bg-slate-900/50 py-8">
 		<div class="mx-auto max-w-6xl px-6">

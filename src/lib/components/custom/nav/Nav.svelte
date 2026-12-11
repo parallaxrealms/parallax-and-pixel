@@ -20,6 +20,16 @@
 
 	let mobileMenuOpen = $state(false);
 
+	// Close the mobile menu after any navigation (including Back/Forward)
+	$effect(() => {
+		page.url.pathname;
+		mobileMenuOpen = false;
+	});
+
+	function onWindowKeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape') mobileMenuOpen = false;
+	}
+
 	// Static navigation links
 	const staticLinks = [
 		{ name: 'Blog', href: '/blog' },
@@ -70,12 +80,14 @@
 	}
 </script>
 
+<svelte:window onkeydown={onWindowKeydown} />
+
 {#if variant === 'site'}
 	<a href="#main" class="skip-link">Skip to content</a>
 {/if}
 
 <nav class="navbar-glass sticky top-0 z-50" aria-label="Main">
-	<div class="flex items-center justify-between px-8 py-1.5">
+	<div class="flex items-center justify-between px-4 py-1.5 sm:px-8">
 		<!-- Logo (left) -->
 		<a href="/" class="group flex shrink-0 items-center">
 			<img src="/icon_p.webp" alt="Parallax & Pixel home" class="h-6 w-6" />
@@ -113,7 +125,7 @@
 			<button
 				type="button"
 				onclick={() => mobileMenuOpen = !mobileMenuOpen}
-				class="px-2 py-0.5 text-xs text-slate-300 hover:text-accent-primary"
+				class="-my-1.5 -mr-2 flex min-h-11 items-center px-3 text-sm text-slate-300 hover:text-accent-primary"
 				aria-expanded={mobileMenuOpen}
 				aria-controls="mobile-menu"
 			>
@@ -124,14 +136,14 @@
 
 	<!-- Mobile Menu -->
 	{#if mobileMenuOpen}
-		<div id="mobile-menu" class="border-t border-slate-700/50 bg-slate-900/90 px-4 py-3 md:hidden">
+		<div id="mobile-menu" class="border-t border-slate-700/50 bg-slate-900/90 px-2 py-2 md:hidden">
 			<div class="flex flex-col gap-1">
 				{#each staticLinks as link (link.href)}
 					<a
 						href={resolveHref(link.href)}
 						onclick={(e) => handleLinkClick(e, link.href)}
 						aria-current={isActive(link.href) ? 'page' : undefined}
-						class="rounded px-3 py-1.5 text-left text-xs text-slate-300 transition-colors hover:bg-slate-800 hover:text-accent-primary {isActive(link.href) ? 'text-accent-primary' : ''}"
+						class="flex min-h-11 items-center rounded px-3 text-left text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-accent-primary {isActive(link.href) ? 'text-accent-primary' : ''}"
 					>
 						{link.name}
 					</a>
@@ -141,7 +153,7 @@
 					<a
 						href={resolveHref(link.url)}
 						onclick={(e) => handleLinkClick(e, link.url)}
-						class="rounded px-3 py-1.5 text-left text-xs text-slate-300 transition-colors hover:bg-slate-800 hover:text-accent-primary"
+						class="flex min-h-11 items-center rounded px-3 text-left text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-accent-primary"
 					>
 						{link.name}
 					</a>

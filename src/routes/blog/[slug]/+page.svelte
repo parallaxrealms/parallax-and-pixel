@@ -213,7 +213,7 @@
 
 	// Page background and overlay tint from page_options.background (set in the
 	// editor sidebar); the blog index cards draw the same thing.
-	let backgroundStyle = $derived(blogBackgroundStyle(post.page_options, { fixed: true }));
+	let backgroundStyle = $derived(blogBackgroundStyle(post.page_options));
 	let overlayStyle = $derived(blogOverlayStyle(post.page_options));
 
 	// Sanitize content to remove placeholder nodes
@@ -281,7 +281,15 @@
 <JsonLd data={blogPostingSchema} />
 <JsonLd data={breadcrumbSchema} />
 
-<div class="relative isolate min-h-screen bg-slate-950" style={backgroundStyle}>
+<div class="relative isolate min-h-dvh bg-slate-950">
+	<!-- The background stays put while the post scrolls. It is a fixed layer
+	     (which also works on phones) inside a box clipped to the post, so it
+	     never shows behind the footer. -->
+	{#if backgroundStyle}
+		<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-20 [clip-path:inset(0)]">
+			<div class="fixed inset-x-0 top-0 h-lvh" style={backgroundStyle}></div>
+		</div>
+	{/if}
 	{#if overlayStyle}
 		<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10" style={overlayStyle}></div>
 	{/if}

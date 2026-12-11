@@ -73,7 +73,7 @@
 
 <JsonLd data={collectionSchema} />
 
-<div class="min-h-screen bg-slate-950">
+<div class="min-h-dvh bg-slate-950">
 	<!-- Header -->
 	<header
 		class="relative overflow-hidden border-b border-slate-800 bg-slate-950"

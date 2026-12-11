@@ -1,11 +1,8 @@
 <script lang="ts">
 	/**
 	 * Plays a one-row sprite sheet as a looping animation, stepping one frame
-	 * at a time (no blending between frames), with pixels kept sharp.
-	 *
-	 * fit="width"   fills the width it is given (grid tiles).
-	 * fit="contain" takes the largest whole-pixel size that fits its parent
-	 *               (the viewer).
+	 * at a time (no blending between frames), with pixels kept sharp. It fills
+	 * the width it is given: a grid tile, or the viewer's zoom stage.
 	 */
 	interface Props {
 		src: string;
@@ -15,7 +12,6 @@
 		frameWidth?: number;
 		frameHeight?: number;
 		label: string;
-		fit?: 'width' | 'contain';
 	}
 
 	let {
@@ -24,14 +20,12 @@
 		frameMs = 125,
 		frameWidth,
 		frameHeight,
-		label,
-		fit = 'width'
+		label
 	}: Props = $props();
 
 	let el = $state<HTMLDivElement>();
 	let measured = $state<{ src: string; w: number; h: number } | null>(null);
 	let onScreen = $state(true);
-	let containWidth = $state<number | null>(null);
 
 	// Only fetch the file to measure it when the size was not supplied
 	$effect(() => {
@@ -60,39 +54,6 @@
 		return () => io.disconnect();
 	});
 
-	// fit="contain": largest whole-number multiple (or whole-number fraction)
-	// of the real frame size that fits the parent
-	$effect(() => {
-		const parent = el?.parentElement;
-		if (fit !== 'contain' || !parent || !fw || !fh) return;
-		const frameW = fw;
-		const frameH = fh;
-
-		function measure() {
-			if (!parent) return;
-			const styles = getComputedStyle(parent);
-			const availW =
-				parent.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
-			const availH =
-				parent.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
-			const dpr = window.devicePixelRatio || 1;
-			const baseW = frameW / dpr;
-			const baseH = frameH / dpr;
-			let scale = Math.floor(Math.min(availW / baseW, availH / baseH));
-			if (scale < 1) {
-				let divisor = 2;
-				while (divisor < 16 && (baseW / divisor > availW || baseH / divisor > availH)) divisor++;
-				scale = 1 / divisor;
-			}
-			containWidth = baseW * scale;
-		}
-
-		measure();
-		const ro = new ResizeObserver(measure);
-		ro.observe(parent);
-		return () => ro.disconnect();
-	});
-
 	let count = $derived(Math.max(1, Math.floor(frames)));
 </script>
 
@@ -102,7 +63,7 @@
 	data-motion="content"
 	role="img"
 	aria-label={label}
-	style:width={fit === 'contain' && containWidth ? `${containWidth}px` : '100%'}
+	style:width="100%"
 	style:aspect-ratio={fw && fh ? `${fw} / ${fh}` : '1 / 1'}
 	style:background-image={`url("${encodeURI(src)}")`}
 	style:background-size={`${count * 100}% 100%`}

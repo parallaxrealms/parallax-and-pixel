@@ -24,7 +24,7 @@
 			aria-pressed={on}
 			disabled={counts[category.id] === 0}
 			onclick={() => toggle(category.id)}
-			class="border px-3 py-1.5 text-xs tracking-[0.15em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-40 {on
+			class="border px-3 py-1.5 text-xs tracking-[0.15em] uppercase [@media(pointer:coarse)]:min-h-11 transition-colors disabled:cursor-not-allowed disabled:opacity-40 {on
 				? 'border-accent-secondary bg-accent-secondary/20 text-slate-100'
 				: 'border-slate-700 text-slate-300 hover:border-accent-secondary hover:text-slate-100'}"
 		>
@@ -43,7 +43,10 @@
 		</button>
 	{/if}
 
-	<p class="ml-auto text-xs tracking-[0.25em] text-slate-500 uppercase" aria-live="polite">
+	<p
+		class="w-full text-xs tracking-[0.25em] text-slate-500 uppercase sm:ml-auto sm:w-auto"
+		aria-live="polite"
+	>
 		showing {shown} of {total}
 	</p>
 </div>

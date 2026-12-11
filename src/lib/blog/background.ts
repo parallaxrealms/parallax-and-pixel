@@ -29,10 +29,13 @@ export function isPixelArt(pageOptions: unknown): boolean {
 
 /**
  * Inline CSS for the element that carries the post's background.
- * `fixed` pins an image to the viewport while the content scrolls (the post
- * page); leave it off for small surfaces such as index cards.
+ *
+ * To keep the background still while the content scrolls (the post page),
+ * put this on a `position: fixed` layer inside a clipped container. Do not
+ * use `background-attachment: fixed` for that: iPhones and iPads ignore it
+ * and stretch the image over the whole page height.
  */
-export function blogBackgroundStyle(pageOptions: unknown, { fixed = false } = {}): string {
+export function blogBackgroundStyle(pageOptions: unknown): string {
 	const opts = getBackground(pageOptions);
 	if (!opts || opts.type === 'none') return '';
 
@@ -52,7 +55,6 @@ export function blogBackgroundStyle(pageOptions: unknown, { fixed = false } = {}
 		styles.push(`background-size: ${opts.size || 'cover'}`);
 		styles.push(`background-position: ${opts.position || 'center center'}`);
 		styles.push(`background-repeat: ${opts.repeat || 'no-repeat'}`);
-		if (fixed) styles.push('background-attachment: fixed');
 		if (isPixelArt(pageOptions)) styles.push('image-rendering: pixelated');
 	}
 	return styles.join('; ');

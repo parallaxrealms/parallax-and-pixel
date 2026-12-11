@@ -70,7 +70,6 @@
 			styles.push(`background-size: ${opts.size || 'cover'}`);
 			styles.push(`background-position: ${opts.position || 'center center'}`);
 			styles.push(`background-repeat: ${opts.repeat || 'no-repeat'}`);
-			styles.push('background-attachment: fixed');
 		}
 
 		return styles.join('; ');
@@ -121,7 +120,14 @@
 
 <Nav {supabase} {data} variant="site" navbarLinks={data.navbarLinks} />
 
-<div class="page-wrapper" class:has-background={hasBackground} style="{backgroundStyles}; {textColorStyle}">
+<div class="page-wrapper" class:has-background={hasBackground} style={textColorStyle}>
+	<!-- The background stays put while the page scrolls. It is a fixed layer
+	     (which also works on phones) inside a box clipped to the page. -->
+	{#if backgroundStyles}
+		<div class="page-background" aria-hidden="true">
+			<div style={backgroundStyles}></div>
+		</div>
+	{/if}
 	{#if hasOverlay}
 		<div class="page-overlay" style={overlayStyles}></div>
 	{/if}
@@ -147,12 +153,24 @@
 
 <style>
 	.page-wrapper {
-		min-height: 100vh;
+		min-height: 100dvh;
 		position: relative;
 	}
 
-	.page-wrapper.has-background {
-		min-height: 100vh;
+	.page-background {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		clip-path: inset(0);
+		pointer-events: none;
+	}
+
+	.page-background > div {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 100lvh;
 	}
 
 	.page-overlay {

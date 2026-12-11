@@ -24,10 +24,30 @@
 		 * current view as <captureName>.webp — the poster for the art grid.
 		 */
 		captureName?: string;
+		/**
+		 * Reports how far the camera is from the model whenever that changes
+		 * (scroll, pinch, or setDistance), with the nearest and farthest it
+		 * can go — enough to drive a zoom slider.
+		 */
+		onDistance?: (distance: number, nearest: number, farthest: number) => void;
 		class?: string;
 	}
 
-	let { src, poster, label, captureName, class: className = '' }: Props = $props();
+	let {
+		src,
+		poster,
+		label,
+		captureName,
+		onDistance,
+		class: className = ''
+	}: Props = $props();
+
+	let applyDistance: ((distance: number) => void) | null = null;
+
+	/** Move the camera to this distance from the model, keeping its angle. */
+	export function setDistance(distance: number) {
+		applyDistance?.(distance);
+	}
 
 	// Set once the scene exists; draws a frame and hands back the picture
 	let capture: (() => Promise<Blob | null>) | null = null;
@@ -119,6 +139,24 @@
 			ro.observe(el);
 			resize();
 
+			let lastDistance = -1;
+			function reportDistance() {
+				const distance = camera.position.distanceTo(controls.target);
+				if (Math.abs(distance - lastDistance) < 1e-3) return;
+				lastDistance = distance;
+				onDistance?.(distance, controls.minDistance, controls.maxDistance);
+			}
+			controls.addEventListener('change', reportDistance);
+
+			applyDistance = (distance) => {
+				const clamped = Math.min(controls.maxDistance, Math.max(controls.minDistance, distance));
+				camera.position.sub(controls.target).setLength(clamped).add(controls.target);
+				controls.autoRotate = false;
+				controls.update();
+				reportDistance();
+				dirty = true;
+			};
+
 			let raf = 0;
 			function frame() {
 				raf = requestAnimationFrame(frame);
@@ -139,6 +177,7 @@
 
 			cleanup = () => {
 				capture = null;
+				applyDistance = null;
 				cancelAnimationFrame(raf);
 				ro.disconnect();
 				controls.dispose();
@@ -170,6 +209,7 @@
 			framed = true;
 			dirty = true;
 			status = 'ready';
+			reportDistance();
 			frame();
 		}
 

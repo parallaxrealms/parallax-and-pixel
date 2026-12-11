@@ -519,3 +519,21 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Phones and tablets */
+
+/* No decorative layer may make the page scroll sideways. `clip` (unlike
+   `hidden`) leaves sticky positioning and vertical scrolling alone. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* iPhones zoom the whole page when a focused field's text is under 16px */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
