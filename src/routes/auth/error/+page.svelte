@@ -18,7 +18,7 @@
 	};
 </script>
 
-<SEO title="Error {statusCode}" />
+<SEO title="Error {statusCode}" twitterHandle="" />
 
 <div class="w-full max-w-md">
 	<!-- Terminal panel (About-terminal CRT frame, translucent) -->

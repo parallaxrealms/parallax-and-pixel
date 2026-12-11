@@ -110,6 +110,7 @@
 </script>
 
 <SEO
+	twitterHandle=""
 	title="{page.title} | Parallax&Pixel"
 	description={page.meta_description ?? undefined}
 	siteName="Parallax&Pixel"

@@ -19,7 +19,7 @@
 	};
 </script>
 
-<SEO title="Error {statusCode}" />
+<SEO title="Error {statusCode}" twitterHandle="" />
 
 <div class="home relative h-full w-full">
 	<div class="home-content absolute inset-0 z-30 flex flex-col items-center justify-center px-4">

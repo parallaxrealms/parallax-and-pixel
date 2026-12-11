@@ -110,6 +110,7 @@ export const actions: Actions = {
 			...(pageStylesJson?.scrollingText !== undefined ? { scrollingText: pageStylesJson.scrollingText } : {}),
 			...(pageStylesJson?.pixelArt !== undefined ? { pixelArt: pageStylesJson.pixelArt === true } : {}),
 			...(pageStylesJson?.loopVideos !== undefined ? { loopVideos: pageStylesJson.loopVideos === true } : {}),
+			...(typeof pageStylesJson?.shareImage === 'string' ? { shareImage: pageStylesJson.shareImage.trim() } : {}),
 			...(pageStylesJson?.scheduled_at !== undefined ? { scheduled_at: pageStylesJson.scheduled_at } : {})
 		};
 

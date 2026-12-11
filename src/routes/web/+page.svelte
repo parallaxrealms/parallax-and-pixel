@@ -24,6 +24,7 @@
 </script>
 
 <SEO
+	twitterHandle=""
 	title="Web Projects | Parallax&Pixel"
 	description="Web development projects showcasing full-stack applications, APIs, and interactive experiences."
 	siteName="Parallax&Pixel"

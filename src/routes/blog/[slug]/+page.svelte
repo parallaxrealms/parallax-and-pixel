@@ -16,6 +16,8 @@
 		DioramaStripNode
 	} from '$lib/editor/extensions';
 	import ImageLightbox from '$lib/components/custom/media/ImageLightbox.svelte';
+	import { blogBackgroundStyle, blogOverlayStyle } from '$lib/blog/background';
+	import { resolveShareMeta, SITE_URL } from '$lib/blog/sharePreview';
 
 	const customExtensions = [
 		ImageComparisonSliderNode,
@@ -91,27 +93,6 @@
 	// PxP blog is always dark mode
 	let defaultTextColorStyle = $derived(
 		textColorDark ? `color: ${textColorDark}` : ''
-	);
-
-	// Page background from page_options.background (set in the editor sidebar).
-	// PxP blog is always dark mode, so the dark variants are used.
-	interface BackgroundOptions {
-		type: 'none' | 'color' | 'gradient' | 'image';
-		colorDark?: string;
-		gradientColor1Dark?: string;
-		gradientColor2Dark?: string;
-		gradientDirection?: string;
-		imageUrl?: string;
-		size?: string;
-		position?: string;
-		repeat?: string;
-		overlayEnabled?: boolean;
-		overlayColorDark?: string;
-		overlayAlpha?: number;
-	}
-
-	let bgOptions = $derived(
-		((post.page_options as Record<string, unknown>)?.background ?? null) as BackgroundOptions | null
 	);
 
 	// Pixel art mode: scale the background, banner and post images with hard
@@ -212,44 +193,10 @@
 		};
 	});
 
-	let backgroundStyle = $derived.by(() => {
-		const opts = bgOptions;
-		if (!opts || opts.type === 'none') return '';
-
-		const styles: string[] = [];
-		if (opts.type === 'color') {
-			if (opts.colorDark) styles.push(`background-color: ${opts.colorDark}`);
-		} else if (opts.type === 'gradient') {
-			const c1 = opts.gradientColor1Dark;
-			const c2 = opts.gradientColor2Dark;
-			if (c1 && c2) {
-				styles.push(`background: linear-gradient(${opts.gradientDirection || 'to bottom'}, ${c1}, ${c2})`);
-			}
-		} else if (opts.type === 'image' && opts.imageUrl) {
-			// Encode characters that would break out of the CSS url('...') wrapper
-			const url = opts.imageUrl.replace(/['"\\()\s]/g, (c) => encodeURIComponent(c));
-			styles.push(`background-image: url('${url}')`);
-			styles.push(`background-size: ${opts.size || 'cover'}`);
-			styles.push(`background-position: ${opts.position || 'center center'}`);
-			styles.push(`background-repeat: ${opts.repeat || 'no-repeat'}`);
-			styles.push('background-attachment: fixed');
-			if (pixelArt) styles.push('image-rendering: pixelated');
-		}
-		return styles.join('; ');
-	});
-
-	let overlayStyle = $derived.by(() => {
-		const opts = bgOptions;
-		if (!opts || opts.type !== 'image' || !opts.imageUrl || !opts.overlayEnabled) return '';
-
-		const color = /^#[0-9a-fA-F]{6}$/.test(opts.overlayColorDark ?? '')
-			? (opts.overlayColorDark as string)
-			: '#000000';
-		const r = parseInt(color.slice(1, 3), 16);
-		const g = parseInt(color.slice(3, 5), 16);
-		const b = parseInt(color.slice(5, 7), 16);
-		return `background-color: rgba(${r}, ${g}, ${b}, ${opts.overlayAlpha ?? 0.5})`;
-	});
+	// Page background and overlay tint from page_options.background (set in the
+	// editor sidebar); the blog index cards draw the same thing.
+	let backgroundStyle = $derived(blogBackgroundStyle(post.page_options, { fixed: true }));
+	let overlayStyle = $derived(blogOverlayStyle(post.page_options));
 
 	// Sanitize content to remove placeholder nodes
 	let sanitizedContent = $derived(sanitizeEditorContent(post.content));
@@ -264,14 +211,18 @@
 	}
 
 	// Structured data for this post
-	const SITE_URL = 'https://www.parallaxandpixel.com';
 	let postUrl = $derived(`${SITE_URL}/blog/${post.slug}`);
-	let postImage = $derived(
-		post.banner_image_url
-			? post.banner_image_url.startsWith('http')
-				? post.banner_image_url
-				: `${SITE_URL}${post.banner_image_url}`
-			: undefined
+
+	// Title, description and image for link previews; the editor's "Link
+	// preview" panel shows the result of this same function.
+	let share = $derived(
+		resolveShareMeta({
+			title: post.title,
+			metaDescription: post.meta_description,
+			pageOptions: post.page_options,
+			bannerImageUrl: post.banner_image_url,
+			content: post.content
+		})
 	);
 	let blogPostingSchema = $derived({
 		'@type': 'BlogPosting',
@@ -280,8 +231,8 @@
 		dateModified: post.updated_at || post.created_at,
 		url: postUrl,
 		mainEntityOfPage: postUrl,
-		...(post.meta_description ? { description: post.meta_description } : {}),
-		...(postImage ? { image: postImage } : {}),
+		description: share.description,
+		...(share.imageSource !== 'default' ? { image: share.image } : {}),
 		author: {
 			'@type': 'Person',
 			name: 'Parallax',
@@ -299,12 +250,14 @@
 </script>
 
 <SEO
-	title="{post.title} | Blog | Parallax&Pixel"
-	description={post.meta_description ?? undefined}
+	title={share.title}
+	description={share.description}
+	canonical={postUrl}
 	siteName="Parallax&Pixel"
-	siteUrl="https://www.parallaxandpixel.com"
+	siteUrl={SITE_URL}
 	author="Parallax"
-	ogImage={post.banner_image_url ?? '/preview/self_circle.webp'}
+	twitterHandle=""
+	ogImage={share.image}
 />
 
 <JsonLd data={blogPostingSchema} />

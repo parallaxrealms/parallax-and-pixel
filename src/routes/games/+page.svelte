@@ -30,6 +30,7 @@
 </script>
 
 <SEO
+	twitterHandle=""
 	title="Game Projects | Parallax&Pixel"
 	description="Game development projects featuring indie games, prototypes, and interactive experiences."
 	siteName="Parallax&Pixel"

@@ -68,6 +68,7 @@
 </script>
 
 <SEO
+	twitterHandle=""
 	title="Parallax&Pixel | Web & Game Development"
 	description="Portfolio showcasing web development and game design projects. Building digital experiences with code and creativity."
 	siteName="Parallax&Pixel"

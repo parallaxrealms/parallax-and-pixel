@@ -20,6 +20,8 @@
 		DioramaStripNode
 	} from '$lib/editor/extensions';
 	import VideoPickerDialog from '$lib/editor/components/VideoPickerDialog.svelte';
+	import LinkPreviewCard from '$lib/editor/components/LinkPreviewCard.svelte';
+	import { resolveShareMeta } from '$lib/blog/sharePreview';
 	import SharePostDialog from '$lib/components/custom/social/SharePostDialog.svelte';
 	import {
 		ArrowLeft, Save, Eye, Share2, Loader2, ChevronDown,
@@ -105,6 +107,54 @@
 	// Background-image media picker (media_assets-backed)
 	let bgMediaPickerOpen = $state(false);
 
+	// Link preview: the image shown when the post's link is pasted somewhere.
+	// Empty = fall back to the background image, then the first image in the post.
+	let shareImage = $state((pageOptions?.shareImage as string) ?? '');
+	let shareMediaPickerOpen = $state(false);
+
+	// The post body as it is right now, for the link preview's fallbacks
+	// (the editor object itself does not change when its content does)
+	let contentSnapshot = $state<unknown>(data.page?.content ?? null);
+
+	$effect(() => {
+		const ed = editor;
+		if (!ed) return;
+		const sync = () => (contentSnapshot = ed.getJSON());
+		sync();
+		ed.on('update', sync);
+		return () => {
+			ed.off('update', sync);
+		};
+	});
+
+	// Same function the public post page uses for its meta tags
+	let sharePreview = $derived(
+		resolveShareMeta({
+			title,
+			metaDescription,
+			pageOptions: {
+				shareImage,
+				background: bgType === 'image' ? { type: 'image', imageUrl: bgImageUrl } : null
+			},
+			bannerImageUrl: data.page?.banner_image_url,
+			content: contentSnapshot
+		})
+	);
+
+	const shareImageSourceLabel = {
+		share: 'the share image set here',
+		banner: "the post's banner image",
+		background: "the post's background image",
+		content: 'the first image in the post',
+		default: 'the site default (no image found in the post)'
+	} as const;
+
+	const shareDescriptionSourceLabel = {
+		meta: 'the Meta Description field',
+		content: 'the start of the post text (Meta Description is empty)',
+		default: 'a generic line (the post has no text yet)'
+	} as const;
+
 	// Video picker: inserts a video block from the media library
 	let videoPickerOpen = $state(false);
 
@@ -144,6 +194,7 @@
 			scrollingText,
 			pixelArt,
 			loopVideos,
+			shareImage,
 			scheduled_at: status === 'scheduled' && scheduledAt ? new Date(scheduledAt).toISOString() : undefined
 		});
 	});
@@ -714,6 +765,59 @@
 						</div>
 					</details>
 				{/if}
+
+				<!-- Link preview -->
+				<details class="collapsible-section">
+					<summary class="collapsible-trigger">
+						<span>Link Preview</span>
+						<ChevronDown class="h-4 w-4" />
+					</summary>
+					<div class="collapsible-content">
+						<p class="hint-text" style="margin-top: 0;">How the post looks when its link is pasted into Discord, Bluesky, a chat app and so on.</p>
+
+						<LinkPreviewCard
+							title={sharePreview.title}
+							description={sharePreview.description}
+							image={sharePreview.image}
+						/>
+
+						<div class="bg-option-group">
+							<Label for="share_image">Share image</Label>
+							{#if data.session}
+								<div class="flex flex-wrap gap-2">
+									<Button
+										type="button"
+										variant="outlined"
+										onclick={() => (shareMediaPickerOpen = true)}
+									>
+										Browse media library
+									</Button>
+									{#if shareImage}
+										<Button type="button" variant="outlined" onclick={() => (shareImage = '')}>
+											Clear
+										</Button>
+									{/if}
+									<MediaPickerDialog
+										bind:open={shareMediaPickerOpen}
+										onSelect={(url) => (shareImage = url)}
+										supabase={data.supabase}
+										user={data.session.user}
+										{siteId}
+										mediaTable="media_assets"
+										mediaBucket="media_library"
+									/>
+								</div>
+							{/if}
+							<Input id="share_image" type="url" bind:value={shareImage} placeholder="Or enter image URL..." />
+							<p class="hint-text">Using {shareImageSourceLabel[sharePreview.imageSource]}.</p>
+						</div>
+
+						<p class="hint-text" style="margin-top: 0;">
+							Description comes from {shareDescriptionSourceLabel[sharePreview.descriptionSource]}.
+							Sites keep their own copy of a preview, so a link shared before a change can show the old one for a while.
+						</p>
+					</div>
+				</details>
 
 				<!-- Default Text Color -->
 				<details class="collapsible-section">

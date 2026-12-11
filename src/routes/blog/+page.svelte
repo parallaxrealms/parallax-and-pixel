@@ -3,6 +3,7 @@
 	import { SEO } from '@parallaxrealms/pxp-components';
 	import { Input } from '$lib/components/shadcn/ui/input';
 	import { goto } from '$app/navigation';
+	import { blogBackgroundStyle, blogOverlayStyle, isPixelArt } from '$lib/blog/background';
 
 	let { data } = $props();
 	let posts = $derived(data.posts as Page[]);
@@ -50,6 +51,7 @@
 </script>
 
 <SEO
+	twitterHandle=""
 	title="Blog | Parallax&Pixel"
 	description="Thoughts on web development, game design, and creative coding."
 	siteName="Parallax&Pixel"
@@ -128,11 +130,17 @@
 				{:else}
 					<div class="space-y-8">
 						{#each posts as post (post.id)}
+							{@const overlayStyle = blogOverlayStyle(post.page_options)}
 							<article class="group">
+								<!-- The card carries the post's own background and overlay tint -->
 								<a
 									href="/blog/{post.slug}"
-									class="block border border-slate-800 bg-slate-900 p-6 transition-all hover:border-accent-primary hover:shadow-lg hover:shadow-accent-primary/10"
+									class="relative isolate block border border-slate-800 bg-slate-900 p-6 transition-all hover:border-accent-primary hover:shadow-lg hover:shadow-accent-primary/10"
+									style={blogBackgroundStyle(post.page_options)}
 								>
+									{#if overlayStyle}
+										<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10" style={overlayStyle}></div>
+									{/if}
 									<div class="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
 										{#if post.banner_image_url}
 											<div class="md:w-48 md:flex-shrink-0">
@@ -143,6 +151,7 @@
 													width="192"
 													height="128"
 													class="h-32 w-full object-cover md:h-24"
+													style={isPixelArt(post.page_options) ? 'image-rendering: pixelated' : 'image-rendering: auto'}
 												/>
 											</div>
 										{/if}

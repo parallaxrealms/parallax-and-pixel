@@ -42,7 +42,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	// Build query for published blog posts
 	let query = locals.supabase
 		.from('pages')
-		.select('id, title, slug, meta_description, banner_image_url, created_at, updated_at, category, content')
+		.select('id, title, slug, meta_description, banner_image_url, created_at, updated_at, category, content, page_options')
 		.eq('status', 'published')
 		.or(BLOG_FILTER)
 		.order('created_at', { ascending: false });
@@ -66,8 +66,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	// Extract text previews server-side and strip heavy content JSONB from response
 	const postsWithPreviews = (posts || []).map((post: any) => {
 		const preview = post.meta_description || extractTextFromContent(post.content, 150);
-		const { content: _, ...rest } = post;
-		return { ...rest, preview };
+		const { content: _, page_options: options, ...rest } = post;
+		// Cards draw the post's background, so keep only what that needs
+		const page_options = {
+			background: options?.background ?? null,
+			pixelArt: options?.pixelArt === true
+		};
+		return { ...rest, page_options, preview };
 	});
 
 	// Fetch 5 most recent posts for sidebar (unfiltered)
