@@ -216,20 +216,6 @@ export const artworks: Artwork[] = [
 		featured: false
 	},
 	{
-		id: 'PYT-MainMenu',
-		title: 'Menu Art for Pull Yourself Together',
-		slug: 'PYT-MainMenu',
-		category: 'pixel-art',
-		image: '/art/PYT-MainMenu.png',
-		width: 640,
-		height: 360,
-		description: 'Released in 2022, I made the original game in a month and then spent another 6 months fixing bugs and polishing it.',
-		medium: 'Aseprite',
-		year: 2022,
-		tools: ['Aseprite'],
-		featured: true
-	},
-	{
 		id: 'bio-transcendant',
 		title: 'Biotranscendant',
 		slug: 'bio-transcendant',
@@ -242,10 +228,24 @@ export const artworks: Artwork[] = [
 	}
 ];
 
+// Two entries with the same id would crash the grid, so a repeated id (an
+// easy copy-paste slip) is dropped here and reported in the console instead.
+const uniqueArtworks: Artwork[] = (() => {
+	const seen = new Set<string>();
+	return artworks.filter((artwork) => {
+		if (seen.has(artwork.id)) {
+			console.warn(`[artworks] duplicate id "${artwork.id}" — the later entry is ignored`);
+			return false;
+		}
+		seen.add(artwork.id);
+		return true;
+	});
+})();
+
 export function getAllArtworks(): Artwork[] {
-	return artworks;
+	return uniqueArtworks;
 }
 
 export function getFeaturedArtworks(limit = 8): Artwork[] {
-	return artworks.filter((a) => a.featured).slice(0, limit);
+	return uniqueArtworks.filter((a) => a.featured).slice(0, limit);
 }
