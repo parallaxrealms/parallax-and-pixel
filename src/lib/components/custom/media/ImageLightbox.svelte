@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { X, ChevronLeft, ChevronRight } from 'lucide-svelte';
 
 	interface LightboxImage {
@@ -24,6 +25,20 @@
 		}
 	});
 
+	// Focus: move into the dialog when it opens, and back to whatever opened
+	// it when it closes
+	let dialogEl = $state<HTMLDivElement>();
+	let closeButton = $state<HTMLButtonElement>();
+
+	$effect(() => {
+		if (!open) return;
+		const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		tick().then(() => closeButton?.focus());
+		return () => {
+			opener?.focus();
+		};
+	});
+
 	let currentImage = $derived(images[currentIndex]);
 	let hasMultiple = $derived(images.length > 1);
 
@@ -45,7 +60,21 @@
 
 	function onKeyDown(e: KeyboardEvent) {
 		if (!open) return;
-		if (e.key === 'Escape') {
+		if (e.key === 'Tab') {
+			// Keep Tab inside the dialog
+			const buttons = Array.from(dialogEl?.querySelectorAll('button') ?? []);
+			if (buttons.length === 0) return;
+			const first = buttons[0];
+			const last = buttons[buttons.length - 1];
+			const active = document.activeElement;
+			if (e.shiftKey && (active === first || !dialogEl?.contains(active))) {
+				e.preventDefault();
+				last.focus();
+			} else if (!e.shiftKey && (active === last || !dialogEl?.contains(active))) {
+				e.preventDefault();
+				first.focus();
+			}
+		} else if (e.key === 'Escape') {
 			close();
 		} else if (e.key === 'ArrowRight' && hasMultiple) {
 			next();
@@ -66,14 +95,19 @@
 {#if open && currentImage}
 	<div class="lightbox-portal">
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
+			bind:this={dialogEl}
+			role="dialog"
+			aria-modal="true"
+			aria-label="Image viewer"
+			tabindex="-1"
 			class="fixed inset-0 z-[9999] flex items-center justify-center"
 			style="background-color: rgba(2, 6, 23, 0.95);"
 			onclick={onBackdropClick}
 		>
 			<!-- Close button -->
 			<button
+				bind:this={closeButton}
 				class="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center text-slate-300 transition-colors hover:text-white"
 				onclick={close}
 				aria-label="Close lightbox"

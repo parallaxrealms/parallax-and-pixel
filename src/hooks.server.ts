@@ -31,6 +31,17 @@ const SUPABASE_JWT_KEYS = createRemoteJWKSet(
   new URL(`${SUPABASE_JWT_ISSUER}/.well-known/jwks.json`)
 )
 
+const SECURITY_HEADERS: Record<string, string> = {
+  // Never guess a file's type from its contents
+  'X-Content-Type-Options': 'nosniff',
+  // Send only the origin, not the full URL, to other sites
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  // Other sites may not embed these pages in a frame
+  'X-Frame-Options': 'SAMEORIGIN',
+  // The site uses none of these device features
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+}
+
 const mainHandle: Handle = async ({ event, resolve }) => {
   event.locals.supabase = createServerClient(
     PUBLIC_SUPABASE_URL,
@@ -118,11 +129,19 @@ const mainHandle: Handle = async ({ event, resolve }) => {
   if (!session && auth_protected_paths.has(event.route.id?.split('/')[1] || ''))
     redirect(307, '/auth')
 
-  return resolve(event, {
+  const response = await resolve(event, {
     filterSerializedResponseHeaders(name) {
       return name === 'content-range' || name === 'x-supabase-api-version'
     },
   })
+
+  // Baseline security headers. No Content-Security-Policy yet: it needs an
+  // allow-list for inline JSON-LD, YouTube embeds, Supabase and Google Fonts.
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    if (!response.headers.has(name)) response.headers.set(name, value)
+  }
+
+  return response
 }
 
 // otelHandle wraps the whole request (auth + resolve) in a server span and

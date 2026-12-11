@@ -2,8 +2,7 @@
 <script lang="ts">
 	import type { SupabaseClient } from '@supabase/supabase-js';
 	import type { NavbarLink } from '$lib';
-	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	interface Props {
 		data?: any;
@@ -24,8 +23,9 @@
 	// Static navigation links
 	const staticLinks = [
 		{ name: 'Blog', href: '/blog' },
-		{ name: 'Web', href: '/web' },
 		{ name: 'Games', href: '/games' },
+		{ name: 'Web', href: '/web' },
+		{ name: 'Art', href: '/art' },
 		{ name: 'Contact', href: '/#contact' }
 	];
 
@@ -34,70 +34,76 @@
 
 	// Check if current path matches link
 	function isActive(href: string): boolean {
-		const currentPath = $page.url.pathname;
+		const currentPath = page.url.pathname;
 		if (href === '/') return currentPath === '/';
 		return currentPath.startsWith(href);
 	}
 
-	function scrollToId(hash: string) {
-		const el = document.querySelector(hash);
-		if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	// In the dashboard a bare "#section" link points at the home page
+	function resolveHref(href: string): string {
+		return variant === 'dashboard' && href.startsWith('#') ? `/${href}` : href;
 	}
 
-	function handleNav(href: string) {
+	function scrollToId(hash: string) {
+		const el = document.querySelector(hash);
+		if (!el) return;
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+	}
+
+	// Links are real anchors, so the browser and SvelteKit handle navigation.
+	// Only a link to a section of the page we are already on is handled here,
+	// to scroll to it smoothly.
+	function handleLinkClick(e: MouseEvent, href: string) {
 		mobileMenuOpen = false;
-		if (variant === 'dashboard') {
-			if (href.startsWith('#')) {
-				goto(`/${href}`, { replaceState: false });
-			} else {
-				goto(href, { replaceState: false });
-			}
-		} else if (variant === 'site') {
-			if (href.startsWith('#')) {
-				scrollToId(href);
-			} else if (href.startsWith('/#')) {
-				// Handle links like /#contact from other pages
-				if ($page.url.pathname !== '/') {
-					goto(href);
-				} else {
-					scrollToId(href.substring(1));
-				}
-			} else {
-				goto(href);
-			}
-		}
+		if (variant !== 'site') return;
+
+		const hash = href.startsWith('#')
+			? href
+			: href.startsWith('/#') && page.url.pathname === '/'
+				? href.substring(1)
+				: '';
+		if (!hash || !document.querySelector(hash)) return;
+
+		e.preventDefault();
+		scrollToId(hash);
 	}
 </script>
 
-<nav class="navbar-glass sticky top-0 z-50">
+{#if variant === 'site'}
+	<a href="#main" class="skip-link">Skip to content</a>
+{/if}
+
+<nav class="navbar-glass sticky top-0 z-50" aria-label="Main">
 	<div class="flex items-center justify-between px-8 py-1.5">
 		<!-- Logo (left) -->
 		<a href="/" class="group flex shrink-0 items-center">
-			<img src="/icon_p.webp" alt="Parallax & Pixel" class="h-6 w-6" />
+			<img src="/icon_p.webp" alt="Parallax & Pixel home" class="h-6 w-6" />
 		</a>
 
 		<!-- Desktop Navigation (right) -->
 		<div class="hidden shrink-0 items-center gap-0.5 md:flex">
 			<!-- Static Links -->
 			{#each staticLinks as link (link.href)}
-				<button
-					type="button"
-					onclick={() => handleNav(link.href)}
+				<a
+					href={resolveHref(link.href)}
+					onclick={(e) => handleLinkClick(e, link.href)}
+					aria-current={isActive(link.href) ? 'page' : undefined}
 					class="nav-link px-2.5 py-1 text-xs transition-all {isActive(link.href) ? 'text-accent-primary' : ''}"
 				>
 					{link.name}
-				</button>
+				</a>
 			{/each}
 
 			<!-- Database Links (if any) -->
 			{#each activeDbLinks as link (link.id)}
-				<button
-					type="button"
-					onclick={() => handleNav(link.url)}
+				<a
+					href={resolveHref(link.url)}
+					onclick={(e) => handleLinkClick(e, link.url)}
 					class="nav-link px-2.5 py-1 text-xs transition-all"
 				>
 					{link.name}
-				</button>
+				</a>
 			{/each}
 		</div>
 
@@ -108,7 +114,8 @@
 				type="button"
 				onclick={() => mobileMenuOpen = !mobileMenuOpen}
 				class="px-2 py-0.5 text-xs text-slate-300 hover:text-accent-primary"
-				aria-label="Toggle menu"
+				aria-expanded={mobileMenuOpen}
+				aria-controls="mobile-menu"
 			>
 				Menu
 			</button>
@@ -117,26 +124,27 @@
 
 	<!-- Mobile Menu -->
 	{#if mobileMenuOpen}
-		<div class="border-t border-slate-700/50 bg-slate-900/90 px-4 py-3 md:hidden">
+		<div id="mobile-menu" class="border-t border-slate-700/50 bg-slate-900/90 px-4 py-3 md:hidden">
 			<div class="flex flex-col gap-1">
 				{#each staticLinks as link (link.href)}
-					<button
-						type="button"
-						onclick={() => handleNav(link.href)}
+					<a
+						href={resolveHref(link.href)}
+						onclick={(e) => handleLinkClick(e, link.href)}
+						aria-current={isActive(link.href) ? 'page' : undefined}
 						class="rounded px-3 py-1.5 text-left text-xs text-slate-300 transition-colors hover:bg-slate-800 hover:text-accent-primary {isActive(link.href) ? 'text-accent-primary' : ''}"
 					>
 						{link.name}
-					</button>
+					</a>
 				{/each}
 
 				{#each activeDbLinks as link (link.id)}
-					<button
-						type="button"
-						onclick={() => handleNav(link.url)}
+					<a
+						href={resolveHref(link.url)}
+						onclick={(e) => handleLinkClick(e, link.url)}
 						class="rounded px-3 py-1.5 text-left text-xs text-slate-300 transition-colors hover:bg-slate-800 hover:text-accent-primary"
 					>
 						{link.name}
-					</button>
+					</a>
 				{/each}
 			</div>
 		</div>
@@ -144,6 +152,23 @@
 </nav>
 
 <style>
+	/* Skip link: off-screen until it receives keyboard focus */
+	.skip-link {
+		position: absolute;
+		left: 0.5rem;
+		top: 0.5rem;
+		z-index: 100;
+		transform: translateY(-200%);
+		padding: 0.5rem 0.75rem;
+		font-size: 0.875rem;
+		color: #0f172a;
+		background: var(--accent-primary);
+	}
+
+	.skip-link:focus {
+		transform: translateY(0);
+	}
+
 	/* Navbar Glass Effect - Slate with frosted glass */
 	.navbar-glass {
 		background: rgba(15, 23, 42, 0.75); /* slate-900 with transparency */

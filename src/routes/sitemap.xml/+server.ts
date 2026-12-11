@@ -49,7 +49,8 @@ export const GET: RequestHandler = async ({ locals }) => {
 		{ loc: `${SITE_URL}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
 		{ loc: `${SITE_URL}/blog`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
 		{ loc: `${SITE_URL}/web`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
-		{ loc: `${SITE_URL}/games`, lastmod: today, changefreq: 'monthly', priority: '0.8' }
+		{ loc: `${SITE_URL}/games`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
+		{ loc: `${SITE_URL}/art`, lastmod: today, changefreq: 'monthly', priority: '0.8' }
 	];
 
 	try {

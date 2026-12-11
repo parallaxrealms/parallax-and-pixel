@@ -315,6 +315,7 @@
 		{#if src && stripStyle}
 			<div
 				class="strip"
+				data-motion="content"
 				style={stripStyle}
 				role="img"
 				aria-label={node.attrs.alt || 'Animation'}

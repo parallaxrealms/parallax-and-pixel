@@ -84,7 +84,7 @@
 	</header>
 
 	<!-- Project Showcase Rows -->
-	<main>
+	<main id="main" tabindex="-1" class="focus:outline-none">
 		{#if projects.length === 0}
 			<div class="py-24 text-center">
 				<p class="text-lg text-slate-300">

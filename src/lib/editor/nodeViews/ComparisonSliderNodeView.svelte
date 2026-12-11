@@ -7,6 +7,9 @@
 
 	const { node, editor, selected, deleteNode, updateAttributes }: NodeViewProps = $props();
 
+	// Unique per instance, so each label points at its own input
+	const uid = $props.id();
+
 	let editing = $state(false);
 	let beforeImage = $state('');
 	let afterImage = $state('');
@@ -107,9 +110,9 @@
 			>
 				<div class="grid grid-cols-2 gap-2">
 					<div>
-						<label class="mb-1 block font-terminal text-xs text-slate-400">Before Image URL</label>
+						<label for="{uid}-before-url" class="mb-1 block font-terminal text-xs text-slate-400">Before Image URL</label>
 						<div class="flex gap-1">
-							<input
+							<input id="{uid}-before-url"
 								type="text"
 								bind:value={beforeImage}
 								placeholder="/preview/before.webp"
@@ -125,9 +128,9 @@
 						</div>
 					</div>
 					<div>
-						<label class="mb-1 block font-terminal text-xs text-slate-400">After Image URL</label>
+						<label for="{uid}-after-url" class="mb-1 block font-terminal text-xs text-slate-400">After Image URL</label>
 						<div class="flex gap-1">
-							<input
+							<input id="{uid}-after-url"
 								type="text"
 								bind:value={afterImage}
 								placeholder="/preview/after.webp"
@@ -143,16 +146,16 @@
 						</div>
 					</div>
 					<div>
-						<label class="mb-1 block font-terminal text-xs text-slate-400">Before Label</label>
-						<input
+						<label for="{uid}-before-label" class="mb-1 block font-terminal text-xs text-slate-400">Before Label</label>
+						<input id="{uid}-before-label"
 							type="text"
 							bind:value={beforeLabel}
 							class="w-full border border-slate-600 bg-slate-800 px-2 py-1 font-terminal text-xs text-slate-200"
 						/>
 					</div>
 					<div>
-						<label class="mb-1 block font-terminal text-xs text-slate-400">After Label</label>
-						<input
+						<label for="{uid}-after-label" class="mb-1 block font-terminal text-xs text-slate-400">After Label</label>
+						<input id="{uid}-after-label"
 							type="text"
 							bind:value={afterLabel}
 							class="w-full border border-slate-600 bg-slate-800 px-2 py-1 font-terminal text-xs text-slate-200"

@@ -5,6 +5,8 @@
 	import Nav from '$lib/components/custom/nav/Nav.svelte';
 	import Footer from '$lib/components/snippets/Footer.svelte';
 	import ProjectCard from '$lib/components/custom/ProjectCard.svelte';
+	import ArtGrid from '$lib/components/custom/art/ArtGrid.svelte';
+	import { getFeaturedArtworks } from '$lib/data/artworks';
 	import GradientText from '$lib/components/custom/effect/GradientText.svelte';
 	import GlitchText from '$lib/components/custom/effect/GlitchText.svelte';
 	import AboutTerminal from '$lib/components/custom/about/AboutTerminal.svelte';
@@ -24,6 +26,7 @@
 	// Get featured projects
 	const featuredWebProjects = getFeaturedProjects('web', 3);
 	const featuredGameProjects = getFeaturedProjects('game', 3);
+	const featuredArtworks = getFeaturedArtworks(8);
 
 	// Get latest blog posts (already filtered and sorted by server)
 	let latestPosts = $derived((data.pages || []).slice(0, 3) as Page[]);
@@ -32,6 +35,14 @@
 	let contactForm = $state({ name: '', email: '', message: '' });
 	let formStatus = $state<'idle' | 'sending' | 'success' | 'error'>('idle');
 	let formMessage = $state('');
+
+	// Keep a half-written message when the visitor navigates away and comes back
+	export const snapshot = {
+		capture: () => $state.snapshot(contactForm),
+		restore: (value: { name: string; email: string; message: string }) => {
+			contactForm = value;
+		}
+	};
 
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
@@ -90,6 +101,7 @@
 
 <Nav {supabase} {data} variant="site" navbarLinks={data.navbarLinks} />
 
+<main id="main" tabindex="-1" class="focus:outline-none">
 <!-- SECTION 1: Hero -->
 <section id="home" class="relative min-h-screen overflow-hidden bg-black">
 	<!-- Animated gradient background -->
@@ -251,6 +263,28 @@
 	</div>
 </section>
 
+<!-- SECTION 5: Art (hidden until there is featured artwork) -->
+{#if featuredArtworks.length > 0}
+	<section class="bg-black py-24">
+		<div class="mx-auto w-full max-w-screen-2xl px-8">
+			<div class="mb-12 flex items-center justify-between">
+				<h2 class="text-4xl text-slate-100 md:text-5xl">
+					<span class="font-rubik text-accent-secondary">Art</span>
+					<span class="font-fade">work</span>
+				</h2>
+				<a
+					href="/art"
+					class="flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-accent-secondary"
+				>
+					View All
+				</a>
+			</div>
+
+			<ArtGrid artworks={featuredArtworks} hrefFor={(artwork) => `/art?piece=${artwork.slug}`} />
+		</div>
+	</section>
+{/if}
+
 <!-- SECTION 6: Contact -->
 <section id="contact" class="bg-black py-24">
 	<div class="mx-auto max-w-2xl px-6">
@@ -265,17 +299,20 @@
 			onsubmit={handleSubmit}
 			class="border border-slate-800 bg-slate-900 p-8"
 		>
-			<!-- Status Message -->
-			{#if formStatus === 'success' || formStatus === 'error'}
-				<div
-					class="mb-6 p-4 text-center text-sm {formStatus ===
-					'success'
-						? 'bg-accent-primary/10 text-accent-primary'
-						: 'bg-red-500/10 text-red-500'}"
-				>
-					{formMessage}
-				</div>
-			{/if}
+			<!-- Status Message: the live region stays in the page so screen
+			     readers announce the result when it appears -->
+			<div role="status" aria-live="polite">
+				{#if formStatus === 'success' || formStatus === 'error'}
+					<div
+						class="mb-6 p-4 text-center text-sm {formStatus ===
+						'success'
+							? 'bg-accent-primary/10 text-accent-primary'
+							: 'bg-red-500/10 text-red-500'}"
+					>
+						{formMessage}
+					</div>
+				{/if}
+			</div>
 
 			<div class="space-y-6">
 				<div>
@@ -351,6 +388,8 @@
 		</div>
 	</div>
 </section>
+
+</main>
 
 <!-- SECTION 7: Footer -->
 <Footer />

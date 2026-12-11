@@ -14,12 +14,6 @@
 	});
 </script>
 
-<svelte:head>
-	<script>
-		document.documentElement.classList.add('dark');
-	</script>
-</svelte:head>
-
 <Toaster />
 
 <div id="oro" class="dark">

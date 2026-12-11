@@ -30,7 +30,7 @@
 			/>
 		{/if}
 		<!-- Overlay with links -->
-		<div class="absolute inset-0 flex items-end justify-center gap-3 pb-4 opacity-0 transition-opacity group-hover:opacity-100">
+		<div class="absolute inset-0 flex items-end justify-center gap-3 pb-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
 			{#if project.category === 'game'}
 				<!-- Game cards: View Details + Play -->
 				{#if !hideViewDetails}

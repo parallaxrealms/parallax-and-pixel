@@ -501,3 +501,21 @@
     border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
   }
 }
+
+/* Visitors who ask their system for less motion: stop decorative animation,
+   transitions and smooth scrolling. Content that is itself an animation (a
+   Diorama strip, like a GIF) opts out with data-motion="content". */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *:not([data-motion='content']),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

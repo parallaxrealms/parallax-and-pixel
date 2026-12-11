@@ -116,7 +116,7 @@
 	<div class="mx-auto max-w-6xl px-6 py-12">
 		<div class="grid gap-8 lg:grid-cols-[1fr_280px]">
 			<!-- Posts List -->
-			<main>
+			<main id="main" tabindex="-1" class="focus:outline-none">
 				{#if posts.length === 0}
 					<div class="py-20 text-center">
 						<p class="text-lg text-slate-300">

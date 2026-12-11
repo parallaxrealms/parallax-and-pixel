@@ -126,6 +126,7 @@
 		<div class="page-overlay" style={overlayStyles}></div>
 	{/if}
 
+	<main id="main" tabindex="-1" class="focus:outline-none">
 	<article class="page-content">
 		{#if page.banner_image_url}
 			<img src={page.banner_image_url} alt={page.title} width="896" height="400" class="banner-image" />
@@ -139,6 +140,7 @@
 			</div>
 		{/if}
 	</article>
+	</main>
 </div>
 
 <Footer />

@@ -3,7 +3,7 @@
 	import { browser } from '$app/environment';
 	import { selectedTab } from '@parallaxrealms/pxp-utils/stores-core';
 	import { goto } from '$app/navigation';
-	import { navigating } from '$app/stores';
+	import { navigating } from '$app/state';
 	import DiamondSpinner from '$lib/components/custom/loader/DiamondSpinner.svelte';
 
 	let { supabase } = $props<{
@@ -166,9 +166,9 @@
 				type="button"
 				onclick={() => goto('/editor/new')}
 				class="inline-flex items-center justify-center gap-2 bg-accent-primary px-4 py-2 text-sm font-medium text-slate-950 transition hover:opacity-90 disabled:opacity-60"
-				disabled={!!$navigating}
+				disabled={!!navigating.to}
 			>
-				{#if $navigating?.to?.url.pathname === '/editor/new'}Loading...{:else}+ New Post{/if}
+				{#if navigating.to?.url.pathname === '/editor/new'}Loading...{:else}+ New Post{/if}
 			</button>
 			<button
 				type="button"
@@ -213,9 +213,9 @@
 									onclick={() => editPage(post.slug)}
 									class="inline-flex items-center justify-center border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:text-accent-primary disabled:opacity-60"
 									aria-label="Edit post"
-									disabled={!!$navigating}
+									disabled={!!navigating.to}
 								>
-									{#if $navigating?.to?.url.pathname === `/editor/${post.slug}`}<span class="animate-pulse text-accent-primary">...</span>{:else}Edit{/if}
+									{#if navigating.to?.url.pathname === `/editor/${post.slug}`}<span class="animate-pulse text-accent-primary">...</span>{:else}Edit{/if}
 								</button>
 								{#if post.status === 'published'}
 									<button

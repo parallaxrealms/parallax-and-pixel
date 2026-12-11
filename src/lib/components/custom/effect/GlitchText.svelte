@@ -111,6 +111,7 @@
 
 	function startGlitch() {
 		if (timeoutRef) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		glitchTick();
 	}
 
@@ -135,6 +136,6 @@
 	onmouseleave={stopGlitch}
 	onmousemove={handleMouseMove}
 	{...restProps}
->{#each charStates as { char, highlighted }, i (i)}{#if char === ' '}{' '}{:else}<span
+><span class="sr-only">{text}</span><span aria-hidden="true">{#each charStates as { char, highlighted }, i (i)}{#if char === ' '}{' '}{:else}<span
 			bind:this={charRefs[i]}
-			style={highlighted ? `color: ${highlightColor}` : undefined}>{char}</span>{/if}{/each}</svelte:element>
+			style={highlighted ? `color: ${highlightColor}` : undefined}>{char}</span>{/if}{/each}</span></svelte:element>

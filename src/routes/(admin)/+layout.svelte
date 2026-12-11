@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Nav from '$lib/components/custom/nav/Nav.svelte';
 
 	let { data, children } = $props();
 	let supabase = $derived(data.supabase);
 
 	// Hide global nav on editor pages (they have their own navbar)
-	let isEditorPage = $derived($page.url.pathname.startsWith('/editor/'));
+	let isEditorPage = $derived(page.url.pathname.startsWith('/editor/'));
 </script>
 
 {#if !isEditorPage}

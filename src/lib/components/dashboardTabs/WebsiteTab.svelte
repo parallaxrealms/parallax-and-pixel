@@ -4,7 +4,7 @@
 	import DiamondSpinner from '$lib/components/custom/loader/DiamondSpinner.svelte';
 	// No icons - text-only design
 	import { goto } from '$app/navigation';
-	import { navigating } from '$app/stores';
+	import { navigating } from '$app/state';
 
 	interface Props {
 		supabase: SupabaseClient;
@@ -246,9 +246,9 @@
 									onclick={() => goto(`/editor/${page.slug}`)}
 									class="inline-flex items-center justify-center border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:text-accent-primary disabled:opacity-60"
 									aria-label="Edit"
-									disabled={!!$navigating}
+									disabled={!!navigating.to}
 								>
-									{#if $navigating?.to?.url.pathname === `/editor/${page.slug}`}<span class="animate-pulse text-accent-primary">...</span>{:else}Edit{/if}
+									{#if navigating.to?.url.pathname === `/editor/${page.slug}`}<span class="animate-pulse text-accent-primary">...</span>{:else}Edit{/if}
 								</button>
 								{#if page.status === 'published'}
 									<button

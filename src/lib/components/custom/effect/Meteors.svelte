@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	export let number = 50;
+	let { number = 50 }: { number?: number } = $props();
 
 	type Meteor = {
 		top: number;
@@ -11,7 +11,7 @@
 		hue: number;
 	};
 
-	let meteors: Meteor[] = [];
+	let meteors = $state<Meteor[]>([]);
 
 	function spawn() {
 		const w = window.innerWidth;

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import '../../app.css';
 	import type { Session, User } from '@supabase/supabase-js';
 	import { invalidate } from '$app/navigation';
 

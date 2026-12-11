@@ -55,13 +55,31 @@
 				url: img.src,
 				alt: img.alt || undefined
 			}));
+
+			// Let keyboard and screen-reader users open the lightbox too
+			for (const img of imgs) {
+				img.tabIndex = 0;
+				img.setAttribute('role', 'button');
+				img.setAttribute('aria-label', `View larger: ${img.alt || 'image'}`);
+			}
 		}, 100);
 
 		return () => clearTimeout(timer);
 	});
 
-	function handleProseClick(e: MouseEvent) {
+	function handleProseKeydown(e: KeyboardEvent) {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
 		const target = e.target as HTMLElement;
+		if (target.tagName !== 'IMG' || target.getAttribute('role') !== 'button') return;
+		e.preventDefault();
+		openLightboxFor(target);
+	}
+
+	function handleProseClick(e: MouseEvent) {
+		openLightboxFor(e.target as HTMLElement);
+	}
+
+	function openLightboxFor(target: HTMLElement) {
 		if (target.tagName !== 'IMG') return;
 
 		// Exclude images inside excluded node types
@@ -269,6 +287,7 @@
 	{/if}
 
 	<!-- Article -->
+	<main id="main" tabindex="-1" class="focus:outline-none">
 	<article class="smooth-scaling mx-auto max-w-4xl px-6 py-12">
 		<!-- Header -->
 		<header class="mb-8 text-center">
@@ -280,7 +299,7 @@
 				>
 					&larr; Back to Blog
 				</a>
-				<span class="text-slate-500">•</span>
+				<span class="text-slate-500" aria-hidden="true">•</span>
 				<img
 					src="/preview/self_circle.webp"
 					alt="Parallax"
@@ -292,7 +311,7 @@
 					<p class="text-sm text-slate-300">Written by</p>
 					<p class="text-slate-200">Parallax</p>
 				</div>
-				<span class="text-slate-500">•</span>
+				<span class="text-slate-500" aria-hidden="true">•</span>
 				<span class="text-sm text-slate-400">
 					{formatDate(post.created_at)}
 				</span>
@@ -346,12 +365,14 @@
 				class:pixel-art={pixelArt}
 				bind:this={proseEl}
 				onclick={handleProseClick}
+				onkeydown={handleProseKeydown}
 				style={defaultTextColorStyle}
 			>
 				<EdraEditor content={sanitizedContent} editable={false} {customExtensions} />
 			</div>
 		{/if}
 	</article>
+	</main>
 
 	<ImageLightbox images={lightboxImages} initialIndex={lightboxIndex} bind:open={lightboxOpen} />
 
@@ -424,6 +445,21 @@
 		100% {
 			transform: translateX(-100%);
 		}
+	}
+
+	/* Reduced motion: show the ticker text in place instead of scrolling it */
+	@media (prefers-reduced-motion: reduce) {
+		.ticker-text {
+			padding-left: 0;
+			white-space: normal;
+			animation: none;
+		}
+	}
+
+	/* Images that open the lightbox are focusable; show where focus is */
+	.lightbox-prose :global(img[role='button']:focus-visible) {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 2px;
 	}
 
 	/* Hide editor bubble menus (table row/col controls, link menu) on public blog page */

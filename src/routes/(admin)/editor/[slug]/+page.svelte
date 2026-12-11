@@ -296,6 +296,7 @@
 			<a href="/blog" class="nav-link font-terminal">Blog</a>
 			<a href="/web" class="nav-link font-terminal">Web</a>
 			<a href="/games" class="nav-link font-terminal">Games</a>
+			<a href="/art" class="nav-link font-terminal">Art</a>
 			<a href="/dashboard" class="nav-link font-terminal">Dashboard</a>
 		</div>
 	</nav>
