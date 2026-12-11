@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { MediaPicker } from '@parallaxrealms/pxp-components/editor';
 	import { getEditorContext } from '@parallaxrealms/pxp-components/editor';
-	import type { SupabaseClient } from '@supabase/supabase-js';
+	import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 	interface Props {
 		open: boolean;
@@ -11,7 +11,7 @@
 		// <EdraEditor> and so cannot read its context). When omitted, these fall
 		// back to the editor context set by <EdraEditor> for its descendants.
 		supabase?: SupabaseClient;
-		user?: unknown;
+		user?: User;
 		siteId?: string;
 		mediaTable?: string;
 		mediaBucket?: string;
@@ -61,7 +61,7 @@
 	}
 </script>
 
-{#if open && cfg.supabase}
+{#if open && cfg.supabase && cfg.user && cfg.siteId}
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div

@@ -12,7 +12,8 @@
 		YouTubeEmbedNode,
 		ImageOnlySliderNode,
 		MultiColumnNode,
-		ColumnNode
+		ColumnNode,
+		DioramaStripNode
 	} from '$lib/editor/extensions';
 	import ImageLightbox from '$lib/components/custom/media/ImageLightbox.svelte';
 
@@ -22,7 +23,8 @@
 		YouTubeEmbedNode,
 		ImageOnlySliderNode,
 		MultiColumnNode,
-		ColumnNode
+		ColumnNode,
+		DioramaStripNode
 	];
 
 	let { data } = $props();
@@ -91,6 +93,164 @@
 		textColorDark ? `color: ${textColorDark}` : ''
 	);
 
+	// Page background from page_options.background (set in the editor sidebar).
+	// PxP blog is always dark mode, so the dark variants are used.
+	interface BackgroundOptions {
+		type: 'none' | 'color' | 'gradient' | 'image';
+		colorDark?: string;
+		gradientColor1Dark?: string;
+		gradientColor2Dark?: string;
+		gradientDirection?: string;
+		imageUrl?: string;
+		size?: string;
+		position?: string;
+		repeat?: string;
+		overlayEnabled?: boolean;
+		overlayColorDark?: string;
+		overlayAlpha?: number;
+	}
+
+	let bgOptions = $derived(
+		((post.page_options as Record<string, unknown>)?.background ?? null) as BackgroundOptions | null
+	);
+
+	// Pixel art mode: scale the background, banner and post images with hard
+	// pixel edges instead of the browser's default smoothing.
+	let pixelArt = $derived((post.page_options as Record<string, unknown>)?.pixelArt === true);
+
+	// Loop videos: play videos in the post as silent, endless loops (like GIFs).
+	let loopVideos = $derived((post.page_options as Record<string, unknown>)?.loopVideos === true);
+
+	// The editor's image/video block: a wrapper with the author's chosen width
+	// and alignment, holding one <img> or <video>.
+	const MEDIA_BLOCK = '[id="resizable-container-media"]';
+
+	// Pixel art mode: size a media element to a whole multiple (or whole
+	// fraction) of its own pixels, measured in device pixels, so every source
+	// pixel covers the same number of screen pixels. The author's chosen width
+	// is the upper limit.
+	function snapToPixelGrid(el: HTMLImageElement | HTMLVideoElement) {
+		const block = el.closest<HTMLElement>(MEDIA_BLOCK);
+		if (!block) return;
+
+		const natural = el instanceof HTMLVideoElement ? el.videoWidth : el.naturalWidth;
+		const available = block.clientWidth;
+		if (!natural || !available) return;
+
+		const dpr = window.devicePixelRatio || 1;
+		const scales = [8, 7, 6, 5, 4, 3, 2, 1, 1 / 2, 1 / 3, 1 / 4];
+		const scale = scales.find((s) => (natural * s) / dpr <= available + 0.5);
+		if (!scale) {
+			// Too large even at a quarter: let it fill the block as usual
+			el.style.width = '';
+			el.style.alignSelf = '';
+			return;
+		}
+
+		el.style.width = `${(natural * scale) / dpr}px`;
+		el.style.height = 'auto';
+		el.style.maxWidth = 'none';
+		// Keep the author's alignment for media narrower than its block
+		el.style.alignSelf = block.classList.contains('left-0')
+			? 'flex-start'
+			: block.classList.contains('left-full')
+				? 'flex-end'
+				: 'center';
+	}
+
+	function makeSilentLoop(video: HTMLVideoElement) {
+		video.muted = true;
+		video.loop = true;
+		video.autoplay = true;
+		video.playsInline = true;
+		video.controls = false;
+		video.play().catch(() => {
+			// Autoplay was blocked: give the controls back so it can be started by hand
+			video.controls = true;
+		});
+	}
+
+	$effect(() => {
+		const root = proseEl;
+		const snap = pixelArt;
+		const loop = loopVideos;
+		if (!root || (!snap && !loop)) return;
+
+		function applyTo(el: Element) {
+			if (el instanceof HTMLVideoElement) {
+				if (loop && !el.loop) makeSilentLoop(el);
+				if (snap) snapToPixelGrid(el);
+			} else if (el instanceof HTMLImageElement && snap) {
+				snapToPixelGrid(el);
+			}
+		}
+
+		function applyAll() {
+			root!.querySelectorAll('img, video').forEach(applyTo);
+		}
+
+		// Media that finishes loading later ('load' and 'loadedmetadata' do not
+		// bubble, so listen in the capture phase)
+		function onMediaReady(e: Event) {
+			if (e.target instanceof Element) applyTo(e.target);
+		}
+		root.addEventListener('load', onMediaReady, true);
+		root.addEventListener('loadedmetadata', onMediaReady, true);
+
+		// Small delay to let EdraEditor render, then follow layout and zoom changes
+		const timer = setTimeout(applyAll, 100);
+		const observer = new ResizeObserver(applyAll);
+		observer.observe(root);
+		window.addEventListener('resize', applyAll);
+
+		return () => {
+			clearTimeout(timer);
+			observer.disconnect();
+			window.removeEventListener('resize', applyAll);
+			root.removeEventListener('load', onMediaReady, true);
+			root.removeEventListener('loadedmetadata', onMediaReady, true);
+		};
+	});
+
+	let backgroundStyle = $derived.by(() => {
+		const opts = bgOptions;
+		if (!opts || opts.type === 'none') return '';
+
+		const styles: string[] = [];
+		if (opts.type === 'color') {
+			if (opts.colorDark) styles.push(`background-color: ${opts.colorDark}`);
+		} else if (opts.type === 'gradient') {
+			const c1 = opts.gradientColor1Dark;
+			const c2 = opts.gradientColor2Dark;
+			if (c1 && c2) {
+				styles.push(`background: linear-gradient(${opts.gradientDirection || 'to bottom'}, ${c1}, ${c2})`);
+			}
+		} else if (opts.type === 'image' && opts.imageUrl) {
+			// Encode characters that would break out of the CSS url('...') wrapper
+			const url = opts.imageUrl.replace(/['"\\()\s]/g, (c) => encodeURIComponent(c));
+			styles.push(`background-image: url('${url}')`);
+			styles.push(`background-size: ${opts.size || 'cover'}`);
+			styles.push(`background-position: ${opts.position || 'center center'}`);
+			styles.push(`background-repeat: ${opts.repeat || 'no-repeat'}`);
+			styles.push('background-attachment: fixed');
+			if (pixelArt) styles.push('image-rendering: pixelated');
+		}
+		return styles.join('; ');
+	});
+
+	let overlayStyle = $derived.by(() => {
+		const opts = bgOptions;
+		if (!opts || opts.type !== 'image' || !opts.imageUrl || !opts.overlayEnabled) return '';
+
+		const color = /^#[0-9a-fA-F]{6}$/.test(opts.overlayColorDark ?? '')
+			? (opts.overlayColorDark as string)
+			: '#000000';
+		const r = parseInt(color.slice(1, 3), 16);
+		const g = parseInt(color.slice(3, 5), 16);
+		const b = parseInt(color.slice(5, 7), 16);
+		return `background-color: rgba(${r}, ${g}, ${b}, ${opts.overlayAlpha ?? 0.5})`;
+	});
+
 	// Sanitize content to remove placeholder nodes
 	let sanitizedContent = $derived(sanitizeEditorContent(post.content));
 
@@ -150,9 +310,13 @@
 <JsonLd data={blogPostingSchema} />
 <JsonLd data={breadcrumbSchema} />
 
-<div class="min-h-screen bg-slate-950">
+<div class="relative isolate min-h-screen bg-slate-950" style={backgroundStyle}>
+	{#if overlayStyle}
+		<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10" style={overlayStyle}></div>
+	{/if}
+
 	<!-- Article -->
-	<article class="mx-auto max-w-4xl px-6 py-12">
+	<article class="smooth-scaling mx-auto max-w-4xl px-6 py-12">
 		<!-- Header -->
 		<header class="mb-8 text-center">
 			<!-- Author row with back link -->
@@ -208,7 +372,7 @@
 
 		<!-- Banner Image -->
 		{#if post.banner_image_url}
-			<figure class="mb-8">
+			<figure class="mb-8" class:pixel-art={pixelArt}>
 				<img
 					src={post.banner_image_url}
 					alt={post.title}
@@ -226,6 +390,7 @@
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
 				class="prose prose-lg prose-invert lightbox-prose max-w-none"
+				class:pixel-art={pixelArt}
 				bind:this={proseEl}
 				onclick={handleProseClick}
 				style={defaultTextColorStyle}
@@ -239,7 +404,7 @@
 
 	<!-- Related Posts -->
 	{#if relatedPosts.length > 0}
-		<aside class="border-t border-slate-800 bg-slate-900/50 py-12">
+		<aside class="smooth-scaling border-t border-slate-800 bg-slate-900/50 py-12">
 			<div class="mx-auto max-w-4xl px-6">
 				<h2 class="mb-6 text-xl font-bold text-slate-100">
 					More Posts
@@ -278,6 +443,16 @@
 </div>
 
 <style>
+	/* image-rendering is inherited: the wrapper sets it for the page background,
+	   so reset it for the content, then opt the banner and post body back in. */
+	.smooth-scaling {
+		image-rendering: auto;
+	}
+
+	.pixel-art {
+		image-rendering: pixelated;
+	}
+
 	.ticker-container {
 		width: 100%;
 	}

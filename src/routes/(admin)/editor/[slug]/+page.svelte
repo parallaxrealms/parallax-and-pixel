@@ -16,13 +16,15 @@
 		YouTubeEmbedNode,
 		ImageOnlySliderNode,
 		MultiColumnNode,
-		ColumnNode
+		ColumnNode,
+		DioramaStripNode
 	} from '$lib/editor/extensions';
+	import VideoPickerDialog from '$lib/editor/components/VideoPickerDialog.svelte';
 	import SharePostDialog from '$lib/components/custom/social/SharePostDialog.svelte';
 	import {
 		ArrowLeft, Save, Eye, Share2, Loader2, ChevronDown,
 		SplitSquareHorizontal, LayoutGrid, Youtube,
-		GalleryHorizontal, Columns2, Columns3, Columns4
+		GalleryHorizontal, Columns2, Columns3, Columns4, Video, Film
 	} from 'lucide-svelte';
 
 	const customExtensions = [
@@ -31,7 +33,8 @@
 		YouTubeEmbedNode,
 		ImageOnlySliderNode,
 		MultiColumnNode,
-		ColumnNode
+		ColumnNode,
+		DioramaStripNode
 	];
 
 	let { data, form } = $props();
@@ -90,11 +93,24 @@
 	// Scrolling text for blog header ticker
 	let scrollingText = $state((pageOptions?.scrollingText as string) ?? '');
 
+	// Pixel art mode: scale the background and post images with hard pixel edges
+	let pixelArt = $state((pageOptions?.pixelArt as boolean) ?? false);
+
+	// Loop videos: play videos in the post as silent, endless loops (like GIFs)
+	let loopVideos = $state((pageOptions?.loopVideos as boolean) ?? false);
+
 	// Scheduled posting
 	let scheduledAt = $state((pageOptions?.scheduled_at as string) ?? '');
 
 	// Background-image media picker (media_assets-backed)
 	let bgMediaPickerOpen = $state(false);
+
+	// Video picker: inserts a video block from the media library
+	let videoPickerOpen = $state(false);
+
+	function insertVideo(url: string) {
+		editor?.chain().focus().insertContent({ type: 'video', attrs: { src: url } }).run();
+	}
 
 	function toggleSidebar() {
 		sidebarOpen = !sidebarOpen;
@@ -126,6 +142,8 @@
 			textColorLight: textColorLight || undefined,
 			textColorDark: textColorDark || undefined,
 			scrollingText,
+			pixelArt,
+			loopVideos,
 			scheduled_at: status === 'scheduled' && scheduledAt ? new Date(scheduledAt).toISOString() : undefined
 		});
 	});
@@ -175,6 +193,10 @@
 		const color = isDark ? textColorDark : textColorLight;
 		return color ? `color: ${color}` : '';
 	});
+
+	// Live preview pixel art scaling (image-rendering is inherited, so this
+	// covers both the background image and images inside the editor)
+	let previewPixelArtStyle = $derived(pixelArt ? 'image-rendering: pixelated' : '');
 
 	let contentJson = $derived(() => {
 		if (editor) {
@@ -262,6 +284,23 @@
 					}).run()}
 				>
 					<Youtube class="h-4 w-4" />
+				</button>
+				<button
+					class="insert-btn"
+					title="Insert Video from Media Library"
+					onclick={() => (videoPickerOpen = true)}
+				>
+					<Video class="h-4 w-4" />
+				</button>
+				<button
+					class="insert-btn"
+					title="Insert Animated Strip (Diorama)"
+					onclick={() => editor?.chain().focus().insertContent({
+						type: 'dioramaStrip',
+						attrs: { src: '', frames: 1, frameMs: 125 }
+					}).run()}
+				>
+					<Film class="h-4 w-4" />
 				</button>
 				<button
 					class="insert-btn"
@@ -432,6 +471,22 @@
 						bind:value={scrollingText}
 					/>
 					<p class="hint-text">Displayed as scrolling marquee in blog header</p>
+				</div>
+
+				<div class="sidebar-section">
+					<div class="overlay-toggle">
+						<Checkbox id="pixel_art" bind:checked={pixelArt} />
+						<Label for="pixel_art">Pixel art (crisp scaling)</Label>
+					</div>
+					<p class="hint-text">Keeps the background, banner and post media sharp, and sizes images and videos in the post to whole-pixel multiples. Photos will look jagged.</p>
+				</div>
+
+				<div class="sidebar-section">
+					<div class="overlay-toggle">
+						<Checkbox id="loop_videos" bind:checked={loopVideos} />
+						<Label for="loop_videos">Loop videos like GIFs</Label>
+					</div>
+					<p class="hint-text">Videos in the post autoplay muted on repeat, with no player controls. For silent loops such as Diorama MP4/WebM exports.</p>
 				</div>
 
 				<!-- Background Options -->
@@ -704,7 +759,7 @@
 
 			<!-- Editor Content -->
 			<main class="editor-main">
-				<div class="editor-content" style="{previewBackgroundStyle()}; {previewTextColorStyle()}">
+				<div class="editor-content" style="{previewBackgroundStyle()}; {previewTextColorStyle()}; {previewPixelArtStyle}">
 					{#if hasPreviewOverlay}
 						<div class="preview-overlay" style={previewOverlayStyle()}></div>
 					{/if}
@@ -727,6 +782,16 @@
 		</form>
 	</div>
 </div>
+
+{#if data.session}
+	<VideoPickerDialog
+		bind:open={videoPickerOpen}
+		onSelect={insertVideo}
+		supabase={data.supabase}
+		user={data.session.user}
+		{siteId}
+	/>
+{/if}
 
 <SharePostDialog
 	bind:open={showShareDialog}
