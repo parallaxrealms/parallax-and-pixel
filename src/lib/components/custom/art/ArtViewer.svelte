@@ -16,7 +16,11 @@
 		open: boolean;
 	}
 
-	let { artworks, index = $bindable(0), open = $bindable(false) }: Props = $props();
+	let {
+		artworks,
+		index = $bindable(0),
+		open = $bindable(false),
+	}: Props = $props();
 
 	let current = $derived(artworks[index]);
 	let hasPrev = $derived(index > 0);
@@ -31,7 +35,10 @@
 	// opened it when it closes; the page behind does not scroll meanwhile.
 	$effect(() => {
 		if (!open) return;
-		const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		const opener =
+			document.activeElement instanceof HTMLElement
+				? document.activeElement
+				: null;
 		const previousOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
 		tick().then(() => closeButton?.focus());
@@ -58,7 +65,7 @@
 		if (e.key === 'Tab') {
 			// Keep Tab inside the dialog
 			const focusable = Array.from(
-				dialogEl?.querySelectorAll<HTMLElement>('button, a[href]') ?? []
+				dialogEl?.querySelectorAll<HTMLElement>('button, a[href]') ?? [],
 			);
 			if (focusable.length === 0) return;
 			const first = focusable[0];
@@ -67,7 +74,10 @@
 			if (e.shiftKey && (active === first || !dialogEl?.contains(active))) {
 				e.preventDefault();
 				last.focus();
-			} else if (!e.shiftKey && (active === last || !dialogEl?.contains(active))) {
+			} else if (
+				!e.shiftKey &&
+				(active === last || !dialogEl?.contains(active))
+			) {
 				e.preventDefault();
 				first.focus();
 			}
@@ -89,11 +99,18 @@
 	function fitPixelArt() {
 		const img = imageEl;
 		const box = mediaEl;
-		if (!img || !box || current?.category !== 'pixel' || !img.naturalWidth) return;
+		if (!img || !box || current?.category !== 'pixel-art' || !img.naturalWidth)
+			return;
 
 		const styles = getComputedStyle(box);
-		const availW = box.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
-		const availH = box.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
+		const availW =
+			box.clientWidth -
+			parseFloat(styles.paddingLeft) -
+			parseFloat(styles.paddingRight);
+		const availH =
+			box.clientHeight -
+			parseFloat(styles.paddingTop) -
+			parseFloat(styles.paddingBottom);
 		const dpr = window.devicePixelRatio || 1;
 		const baseW = img.naturalWidth / dpr;
 		const baseH = img.naturalHeight / dpr;
@@ -101,7 +118,11 @@
 		let scale = Math.floor(Math.min(availW / baseW, availH / baseH));
 		if (scale < 1) {
 			let divisor = 2;
-			while (divisor < 16 && (baseW / divisor > availW || baseH / divisor > availH)) divisor++;
+			while (
+				divisor < 16 &&
+				(baseW / divisor > availW || baseH / divisor > availH)
+			)
+				divisor++;
 			scale = 1 / divisor;
 		}
 		img.style.width = `${baseW * scale}px`;
@@ -153,7 +174,9 @@
 						alt={current.alt ?? current.title}
 						onload={fitPixelArt}
 						class="max-h-full max-w-full object-contain"
-						style:image-rendering={current.category === 'pixel' ? 'pixelated' : null}
+						style:image-rendering={current.category === 'pixel-art'
+							? 'pixelated'
+							: null}
 					/>
 				{/if}
 			{/key}
@@ -185,10 +208,14 @@
 			class="shrink-0 border-t border-slate-800 bg-slate-950 p-6 lg:w-96 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:pt-16"
 			aria-live="polite"
 		>
-			<p class="mb-1.5 text-xs tracking-[0.35em] text-accent-highlight uppercase">
+			<p
+				class="mb-1.5 text-xs tracking-[0.35em] text-accent-highlight uppercase"
+			>
 				{artCategoryLabel(current.category)}
 			</p>
-			<h2 class="mb-4 text-2xl leading-tight font-bold text-slate-100">{current.title}</h2>
+			<h2 class="mb-4 text-2xl leading-tight font-bold text-slate-100">
+				{current.title}
+			</h2>
 
 			{#if current.medium || current.year}
 				<dl class="mb-4 space-y-1 text-sm">
@@ -208,7 +235,9 @@
 			{/if}
 
 			{#if current.description}
-				<p class="mb-4 text-sm leading-relaxed whitespace-pre-line text-slate-300">
+				<p
+					class="mb-4 text-sm leading-relaxed whitespace-pre-line text-slate-300"
+				>
 					{current.description}
 				</p>
 			{/if}
@@ -216,7 +245,11 @@
 			{#if current.tools?.length}
 				<ul class="mb-4 flex flex-wrap gap-2">
 					{#each current.tools as tool (tool)}
-						<li class="border border-slate-700 px-2 py-0.5 text-xs text-slate-300">{tool}</li>
+						<li
+							class="border border-slate-700 px-2 py-0.5 text-xs text-slate-300"
+						>
+							{tool}
+						</li>
 					{/each}
 				</ul>
 			{/if}
