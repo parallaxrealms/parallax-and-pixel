@@ -1,9 +1,5 @@
 export const skills = [
 	{
-		category: 'Web Dev and Apps',
-		items: ['Svelte/SvelteKit', 'Kotlin', 'Node.js', 'TypeScript', 'PostgreSQL', 'REST APIs']
-	},
-	{
 		category: 'Art & Design',
 		items: [
 			'Concept Art',
@@ -19,13 +15,17 @@ export const skills = [
 		items: ['Godot', 'Unity', 'Game Design', 'Level Design', 'Shaders']
 	},
 	{
+		category: 'Web Dev and Apps',
+		items: ['Svelte/SvelteKit', 'Node.js', 'PostgreSQL', 'REST APIs']
+	},
+	{
 		category: 'Languages',
 		items: ['TypeScript', 'C#', 'GDScript', 'SQL', 'GLSL']
 	}
 ];
 
 export const bio = {
-	paragraph1Before: `Former full-time web developer, now full-time Game Developer. My current long-term game dev project is a Turn-Based Dungeon Crawler RPG—see `,
+	paragraph1Before: `Former full-time web developer, now full-time Game Developer. My current long-term game dev project is a Turn-Based Dungeon Crawler RPG. See `,
 	paragraph1LinkText: `the devlog`,
 	paragraph1LinkHref: `/blog/`,
 	paragraph1After: ` for the latest updates.`,
