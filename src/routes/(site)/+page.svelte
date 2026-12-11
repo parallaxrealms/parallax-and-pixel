@@ -6,7 +6,7 @@
 	import Footer from '$lib/components/snippets/Footer.svelte';
 	import ProjectCard from '$lib/components/custom/ProjectCard.svelte';
 	import ArtGrid from '$lib/components/custom/art/ArtGrid.svelte';
-	import { getFeaturedArtworks } from '$lib/data/artworks';
+	import { getFeaturedArtworks } from '$lib/data/artworkCatalog';
 	import GradientText from '$lib/components/custom/effect/GradientText.svelte';
 	import GlitchText from '$lib/components/custom/effect/GlitchText.svelte';
 	import AboutTerminal from '$lib/components/custom/about/AboutTerminal.svelte';

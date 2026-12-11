@@ -1,0 +1,60 @@
+{
+	"exoterra": {
+		"width": 480,
+		"height": 270
+	},
+	"bernie-mittens": {
+		"width": 128,
+		"height": 128
+	},
+	"tower-art": {
+		"width": 640,
+		"height": 259
+	},
+	"the-pledge": {
+		"width": 256,
+		"height": 256
+	},
+	"death-and-taxes": {
+		"width": 128,
+		"height": 164
+	},
+	"botslayer": {
+		"width": 128,
+		"height": 128
+	},
+	"palemire-gameover": {
+		"width": 640,
+		"height": 360
+	},
+	"3crows": {
+		"width": 128,
+		"height": 128
+	},
+	"PYT-MainMenu": {
+		"width": 630,
+		"height": 360
+	},
+	"through-the-veil": {
+		"width": 604,
+		"height": 800
+	},
+	"riddles-in-the-dark": {
+		"width": 582,
+		"height": 758
+	},
+	"smokey-thoughts": {
+		"width": 1944,
+		"height": 2592,
+		"thumb": "/art/thumbs/smokey-thoughts.webp"
+	},
+	"PYT-Tilemap": {
+		"width": 992,
+		"height": 864
+	},
+	"bio-transcendant": {
+		"width": 960,
+		"height": 742,
+		"thumb": "/art/thumbs/bio-transcendant.webp"
+	}
+}

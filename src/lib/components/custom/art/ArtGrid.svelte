@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { Box } from 'lucide-svelte';
 	import { artCategoryLabel, type Artwork } from '$lib/data/artworks';
+	import { isAnimated } from '$lib/data/artworkCatalog';
+	import SpriteStrip from './SpriteStrip.svelte';
 
 	interface Props {
 		artworks: Artwork[];
@@ -13,27 +16,71 @@
 
 	const TILE =
 		'art-tile group relative block w-full overflow-hidden border border-slate-800 bg-slate-900 text-left transition-colors hover:border-accent-secondary focus-visible:border-accent-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-secondary';
+
+	// Images are fetched lazily as they near the screen. One that is still
+	// loading stays hidden over the tile's placeholder and fades in when it
+	// arrives; one that is already there (cached, or loaded before the page
+	// became interactive) is left alone.
+	function fadeInWhenLoaded(img: HTMLImageElement) {
+		if (img.complete) return;
+		img.style.opacity = '0';
+		const show = () => {
+			img.style.opacity = '1';
+		};
+		img.addEventListener('load', show, { once: true });
+		img.addEventListener('error', show, { once: true });
+		return {
+			destroy() {
+				img.removeEventListener('load', show);
+				img.removeEventListener('error', show);
+			}
+		};
+	}
 </script>
 
 {#snippet tile(artwork: Artwork)}
-	<img
-		src={artwork.image}
-		alt={artwork.alt ?? artwork.title}
-		width={artwork.width}
-		height={artwork.height}
-		loading="lazy"
-		decoding="async"
-		class="block h-auto w-full"
-		style:image-rendering={artwork.category === 'pixel-art'
-			? 'pixelated'
-			: null}
-	/>
+	{#if artwork.image && (artwork.frames ?? 0) > 1}
+		<SpriteStrip
+			src={artwork.image}
+			frames={artwork.frames ?? 1}
+			frameMs={artwork.frameMs}
+			frameWidth={artwork.width}
+			frameHeight={artwork.height}
+			label={artwork.alt ?? artwork.title}
+		/>
+	{:else if artwork.image}
+		<!-- The grid shows the small copy when there is one; the full file is
+		     only fetched when the piece is opened. -->
+		<img
+			use:fadeInWhenLoaded
+			src={artwork.thumb ?? artwork.image}
+			alt={artwork.alt ?? artwork.title}
+			width={artwork.width}
+			height={artwork.height}
+			loading="lazy"
+			decoding="async"
+			class="block h-auto w-full transition-opacity duration-500"
+			style:image-rendering={artwork.category === 'pixel-art' ? 'pixelated' : null}
+		/>
+	{:else}
+		<!-- No picture yet (a 3D model without a poster) -->
+		<span class="flex aspect-square w-full flex-col items-center justify-center gap-3 bg-black px-3">
+			<Box class="h-10 w-10 text-slate-600" aria-hidden="true" />
+			<span class="text-center text-sm text-slate-300">{artwork.title}</span>
+		</span>
+	{/if}
 
 	{#if artwork.category === '3d'}
 		<span
 			class="absolute top-2 right-2 border border-accent-secondary bg-black/80 px-1.5 py-0.5 text-[10px] tracking-[0.2em] text-accent-highlight"
 		>
 			3D
+		</span>
+	{:else if isAnimated(artwork)}
+		<span
+			class="absolute top-2 right-2 border border-accent-secondary bg-black/80 px-1.5 py-0.5 text-[10px] tracking-[0.2em] text-accent-highlight"
+		>
+			ANIM
 		</span>
 	{/if}
 

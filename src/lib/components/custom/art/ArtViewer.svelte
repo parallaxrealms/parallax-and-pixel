@@ -8,21 +8,34 @@
 	import { X, ChevronLeft, ChevronRight } from 'lucide-svelte';
 	import { artCategoryLabel, type Artwork } from '$lib/data/artworks';
 	import ModelViewer from '$lib/three/ModelViewer.svelte';
+	import SpriteStrip from './SpriteStrip.svelte';
 
 	interface Props {
 		/** The list being browsed (the currently filtered pieces). */
 		artworks: Artwork[];
 		index: number;
 		open: boolean;
+		/** Show the "Save thumbnail" button on 3D pieces (site owner only). */
+		canSaveThumbnail?: boolean;
 	}
 
 	let {
 		artworks,
 		index = $bindable(0),
 		open = $bindable(false),
+		canSaveThumbnail = false,
 	}: Props = $props();
 
+	// While a big image downloads, its small grid copy stands in for it
+	let fullLoadedId = $state<string | null>(null);
+
 	let current = $derived(artworks[index]);
+	// Pixel art states its true size under Year, as "Px  128 x 164" (one frame, for a sprite sheet)
+	let pixelSize = $derived(
+		current?.category === 'pixel-art' && current.width && current.height
+			? `${current.width} x ${current.height}`
+			: null
+	);
 	let hasPrev = $derived(index > 0);
 	let hasNext = $derived(index < artworks.length - 1);
 
@@ -165,9 +178,37 @@
 						src={current.model}
 						poster={current.image}
 						label={current.alt ?? current.title}
+						captureName={canSaveThumbnail ? current.slug : undefined}
 						class="h-full w-full"
 					/>
-				{:else}
+				{:else if current.image && (current.frames ?? 0) > 1}
+					<SpriteStrip
+						src={current.image}
+						frames={current.frames ?? 1}
+						frameMs={current.frameMs}
+						frameWidth={current.width}
+						frameHeight={current.height}
+						label={current.alt ?? current.title}
+						fit="contain"
+					/>
+				{:else if current.image && current.thumb}
+					<div class="relative h-full w-full">
+						{#if fullLoadedId !== current.id}
+							<img
+								src={current.thumb}
+								alt=""
+								aria-hidden="true"
+								class="absolute inset-0 h-full w-full object-contain"
+							/>
+						{/if}
+						<img
+							src={current.image}
+							alt={current.alt ?? current.title}
+							onload={() => (fullLoadedId = current.id)}
+							class="absolute inset-0 h-full w-full object-contain"
+						/>
+					</div>
+				{:else if current.image}
 					<img
 						bind:this={imageEl}
 						src={current.image}
@@ -217,7 +258,7 @@
 				{current.title}
 			</h2>
 
-			{#if current.medium || current.year}
+			{#if current.medium || current.year || pixelSize}
 				<dl class="mb-4 space-y-1 text-sm">
 					{#if current.medium}
 						<div class="flex gap-3">
@@ -229,6 +270,12 @@
 						<div class="flex gap-3">
 							<dt class="w-16 shrink-0 text-slate-500">Year</dt>
 							<dd class="text-slate-300">{current.year}</dd>
+						</div>
+					{/if}
+					{#if pixelSize}
+						<div class="flex gap-3">
+							<dt class="w-16 shrink-0 text-slate-500">Px</dt>
+							<dd class="text-slate-300">{pixelSize}</dd>
 						</div>
 					{/if}
 				</dl>

@@ -19,10 +19,29 @@
 		poster?: string;
 		/** What the model is, for screen readers. */
 		label: string;
+		/**
+		 * When set, a "Save thumbnail" button is shown that downloads the
+		 * current view as <captureName>.webp — the poster for the art grid.
+		 */
+		captureName?: string;
 		class?: string;
 	}
 
-	let { src, poster, label, class: className = '' }: Props = $props();
+	let { src, poster, label, captureName, class: className = '' }: Props = $props();
+
+	// Set once the scene exists; draws a frame and hands back the picture
+	let capture: (() => Promise<Blob | null>) | null = null;
+
+	async function saveThumbnail() {
+		const blob = await capture?.();
+		if (!blob || !captureName) return;
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement('a');
+		link.href = url;
+		link.download = `${captureName}.webp`;
+		link.click();
+		URL.revokeObjectURL(url);
+	}
 
 	let container = $state<HTMLDivElement>();
 	let canvas = $state<HTMLCanvasElement>();
@@ -111,7 +130,15 @@
 				}
 			}
 
+			// The canvas only keeps its picture until the browser next paints,
+			// so draw and read it back in the same step.
+			capture = () => {
+				renderer.render(scene, camera);
+				return new Promise((resolve) => renderer.domElement.toBlob(resolve, 'image/webp', 0.92));
+			};
+
 			cleanup = () => {
+				capture = null;
 				cancelAnimationFrame(raf);
 				ro.disconnect();
 				controls.dispose();
@@ -187,6 +214,15 @@
 			>
 				drag to rotate · scroll or pinch to zoom
 			</p>
+			{#if captureName}
+				<button
+					type="button"
+					onclick={saveThumbnail}
+					class="absolute top-3 left-3 border border-slate-600 bg-black/70 px-2 py-1 text-xs text-slate-200 hover:border-accent-secondary"
+				>
+					Save thumbnail
+				</button>
+			{/if}
 		{/if}
 	{/if}
 </div>

@@ -1,8 +1,20 @@
 // Art portfolio entries.
 //
-// To add a piece: put the file(s) in /static/art (or use a media-library URL)
-// and add one object to `artworks` below. Newest first — the grid shows them
-// in this order.
+// To add a piece: put the file(s) in /static/art (or use a media-library URL),
+// add one object to `artworks` below, then run `pnpm art:sync`. That fills in
+// image sizes and makes thumbnails for big images, so neither is typed by hand.
+// Newest first — the grid shows them in this order.
+//
+//   Still image      image: '/art/name.png'
+//   Animated sprite  image: '/art/name.gif' (or animated .webp / .png) — loops
+//                    in the grid and the viewer, nothing else to set.
+//                    Or a one-row sprite sheet: image + frames + frameMs.
+//   3D model         model: '/art/name.glb'. The grid shows a still poster,
+//                    never the model itself. Open the piece while logged in,
+//                    turn it to a good angle, press "Save thumbnail", put the
+//                    downloaded file in /static/art and run `pnpm art:sync`.
+//
+// Keep this file free of imports: the sync script runs it directly.
 
 export type ArtCategory = 'traditional' | 'digital' | 'pixel-art' | '3d';
 
@@ -11,11 +23,21 @@ export interface Artwork {
 	title: string;
 	slug: string;
 	category: ArtCategory;
-	/** Grid thumbnail and full view. For 3D pieces: a still render of the model. */
-	image: string;
-	/** Pixel size of `image`. Optional, but it stops the grid jumping while images load. */
+	/**
+	 * The picture. Optional only for 3D pieces, where it is the poster shown
+	 * in the grid (found automatically by `pnpm art:sync` when left out).
+	 */
+	image?: string;
+	/** Pixel size of `image` (of one frame, for a sprite sheet). Filled in by `pnpm art:sync`. */
 	width?: number;
 	height?: number;
+	/** Smaller copy used in the grid. Filled in by `pnpm art:sync` for big images. */
+	thumb?: string;
+	/** True when `image` is an animated file. Filled in by `pnpm art:sync`. */
+	animated?: boolean;
+	/** Sprite sheet only: number of frames in the single row, and time per frame. */
+	frames?: number;
+	frameMs?: number;
 	/** 3D only: path to the model (.glb / .gltf / .obj / .fbx). */
 	model?: string;
 	description?: string;
@@ -227,25 +249,3 @@ export const artworks: Artwork[] = [
 		featured: false
 	}
 ];
-
-// Two entries with the same id would crash the grid, so a repeated id (an
-// easy copy-paste slip) is dropped here and reported in the console instead.
-const uniqueArtworks: Artwork[] = (() => {
-	const seen = new Set<string>();
-	return artworks.filter((artwork) => {
-		if (seen.has(artwork.id)) {
-			console.warn(`[artworks] duplicate id "${artwork.id}" — the later entry is ignored`);
-			return false;
-		}
-		seen.add(artwork.id);
-		return true;
-	});
-})();
-
-export function getAllArtworks(): Artwork[] {
-	return uniqueArtworks;
-}
-
-export function getFeaturedArtworks(limit = 8): Artwork[] {
-	return uniqueArtworks.filter((a) => a.featured).slice(0, limit);
-}

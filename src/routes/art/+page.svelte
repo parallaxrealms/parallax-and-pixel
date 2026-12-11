@@ -3,14 +3,13 @@
 	import { page } from '$app/state';
 	import { SEO } from '@parallaxrealms/pxp-components';
 	import JsonLd from '$lib/components/custom/seo/JsonLd.svelte';
-	import {
-		ART_CATEGORIES,
-		getAllArtworks,
-		type ArtCategory,
-	} from '$lib/data/artworks';
+	import { ART_CATEGORIES, type ArtCategory } from '$lib/data/artworks';
+	import { getAllArtworks } from '$lib/data/artworkCatalog';
 	import ArtFilters from '$lib/components/custom/art/ArtFilters.svelte';
 	import ArtGrid from '$lib/components/custom/art/ArtGrid.svelte';
 	import ArtViewer from '$lib/components/custom/art/ArtViewer.svelte';
+
+	let { data } = $props();
 
 	const artworks = getAllArtworks();
 
@@ -145,6 +144,7 @@
 	artworks={filtered}
 	bind:index={viewerIndex}
 	bind:open={viewerOpen}
+	canSaveThumbnail={!!data.session}
 />
 
 <style>

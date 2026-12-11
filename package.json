@@ -12,7 +12,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "format": "prettier --write .",
-    "lint": "prettier --check ."
+    "lint": "prettier --check .",
+    "art:sync": "node scripts/art-sync.mjs"
   },
   "dependencies": {
     "@atproto/api": "^0.18.21",
@@ -89,6 +90,7 @@
     "prettier": "^3.8.0",
     "prettier-plugin-svelte": "^3.4.1",
     "prettier-plugin-tailwindcss": "^0.6.14",
+    "sharp": "^0.35.6",
     "svelte": "^5.46.4",
     "svelte-check": "^4.3.5",
     "svelte-tiptap": "^3.0.1",
