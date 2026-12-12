@@ -247,5 +247,16 @@ export const artworks: Artwork[] = [
 		medium: 'Paper, Markers, Watercolor',
 		year: 2015,
 		featured: false
+	},
+	{
+		id: 'rg-silk-coin',
+		title: 'RG Silk Coin',
+		slug: 'rg-silk-coin',
+		category: '3d',
+		model: '/art/RG_SilkCoin.glb',
+		description: 'Silk Song themed coin model for my friend`s Twitch stream.',
+		medium: 'Blender',
+		year: 2025,
+		featured: true
 	}
 ];
