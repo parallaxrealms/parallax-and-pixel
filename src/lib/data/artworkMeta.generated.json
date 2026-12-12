@@ -56,5 +56,11 @@
 		"width": 960,
 		"height": 742,
 		"thumb": "/art/thumbs/bio-transcendant.webp"
+	},
+	"rg-silk-coin": {
+		"image": "/art/rg-silk-coin.webp",
+		"width": 1446,
+		"height": 831,
+		"thumb": "/art/thumbs/rg-silk-coin.webp"
 	}
 }

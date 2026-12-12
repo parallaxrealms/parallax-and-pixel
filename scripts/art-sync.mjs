@@ -12,7 +12,7 @@
 // The result is written to src/lib/data/artworkMeta.generated.json, which is
 // committed, so the deployed build never has to run this script.
 
-import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
@@ -49,6 +49,17 @@ function findPoster(entry) {
 
 mkdirSync(THUMB_DIR, { recursive: true });
 
+// Thumbnails this script made last time. Only these may ever be deleted:
+// any other file in the thumbs folder was put there by hand.
+const previousThumbs = new Set();
+try {
+	for (const item of Object.values(JSON.parse(readFileSync(OUT_FILE, 'utf8')))) {
+		if (typeof item.thumb === 'string') previousThumbs.add(path.basename(item.thumb));
+	}
+} catch {
+	// no earlier run
+}
+
 const meta = {};
 const usedThumbs = new Set();
 const notes = [];
@@ -63,7 +74,15 @@ for (const entry of artworks) {
 			image = poster;
 			item.image = poster;
 		} else {
-			notes.push(`${entry.id}: no poster yet (placeholder tile is shown)`);
+			// A poster dropped into the thumbs folder by mistake is not used
+			const misplaced = POSTER_EXTENSIONS.map((ext) => `${entry.slug}.${ext}`).find((name) =>
+				existsSync(path.join(THUMB_DIR, name))
+			);
+			notes.push(
+				misplaced
+					? `${entry.id}: found ${misplaced} in static/art/thumbs - move it up to static/art so it is used as the poster`
+					: `${entry.id}: no poster yet (placeholder tile is shown)`
+			);
 		}
 	}
 
@@ -122,10 +141,12 @@ for (const entry of artworks) {
 	meta[entry.id] = item;
 }
 
-// Thumbnails whose piece was removed or no longer needs one
-for (const name of readdirSync(THUMB_DIR)) {
-	if (name.endsWith('.webp') && !usedThumbs.has(name)) {
-		unlinkSync(path.join(THUMB_DIR, name));
+// Thumbnails this script made earlier whose piece was removed or no longer
+// needs one. Files it did not make are left alone.
+for (const name of previousThumbs) {
+	const file = path.join(THUMB_DIR, name);
+	if (!usedThumbs.has(name) && existsSync(file)) {
+		unlinkSync(file);
 		notes.push(`removed unused thumbnail ${name}`);
 	}
 }
