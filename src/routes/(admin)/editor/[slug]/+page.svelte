@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { goto } from '$app/navigation';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { PUBLIC_SITE_ID } from '$env/static/public';
 	import type { Editor } from '@tiptap/core';
 	import { Button, ToggleFlip } from '@parallaxrealms/pxp-components';
@@ -49,6 +49,9 @@
 	let metaDescription = $state(data.page?.meta_description ?? '');
 	let category = $state(data.page?.category ?? '');
 	let saving = $state(false);
+	let formEl = $state<HTMLFormElement>();
+	// True once something has been changed and not yet saved
+	let dirty = $state(false);
 	let showShareDialog = $state(false);
 	let sidebarOpen = $state(true);
 	let successMessage = $state('');
@@ -116,16 +119,40 @@
 	// (the editor object itself does not change when its content does)
 	let contentSnapshot = $state<unknown>(data.page?.content ?? null);
 
-	$effect(() => {
-		const ed = editor;
-		if (!ed) return;
-		const sync = () => (contentSnapshot = ed.getJSON());
-		sync();
-		ed.on('update', sync);
-		return () => {
-			ed.off('update', sync);
-		};
+	// Passed to the editor as its onUpdate handler (called on every change)
+	function handleEditorUpdate() {
+		if (editor) contentSnapshot = editor.getJSON();
+		dirty = true;
+	}
+
+	let canSave = $derived(!saving && !!title.trim() && !(status === 'scheduled' && !scheduledAt));
+
+	// Ctrl+S / Cmd+S saves
+	function handleWindowKeydown(e: KeyboardEvent) {
+		if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') {
+			e.preventDefault();
+			if (canSave) formEl?.requestSubmit();
+		}
+	}
+
+	// Ask before leaving with unsaved changes. For a tab close or reload,
+	// cancel() makes the browser show its own prompt.
+	beforeNavigate((navigation) => {
+		if (!dirty) return;
+		if (navigation.type === 'leave') {
+			navigation.cancel();
+		} else if (!confirm('You have unsaved changes. Leave without saving?')) {
+			navigation.cancel();
+		}
 	});
+
+	// Enter in the title moves on to the body instead of adding a line break
+	function handleTitleKeydown(e: KeyboardEvent) {
+		if (e.key === 'Enter') {
+			e.preventDefault();
+			editor?.chain().focus('start').run();
+		}
+	}
 
 	// Same function the public post page uses for its meta tags
 	let sharePreview = $derived(
@@ -249,13 +276,6 @@
 	// covers both the background image and images inside the editor)
 	let previewPixelArtStyle = $derived(pixelArt ? 'image-rendering: pixelated' : '');
 
-	let contentJson = $derived(() => {
-		if (editor) {
-			return JSON.stringify(editor.getJSON());
-		}
-		return '';
-	});
-
 	function handleBack() {
 		goto('/dashboard');
 	}
@@ -266,6 +286,8 @@
 		}
 	}
 </script>
+
+<svelte:window onkeydown={handleWindowKeydown} />
 
 <div class="editor-page">
 	<!-- Consolidated Editor Navbar -->
@@ -419,7 +441,11 @@
 			method="POST"
 			action="?/save"
 			class:sidebar-collapsed={!sidebarOpen}
-			use:enhance={() => {
+			bind:this={formEl}
+			oninput={() => (dirty = true)}
+			use:enhance={({ formData }) => {
+				// The post body is read from the editor at the moment of saving
+				formData.set('content', editor ? JSON.stringify(editor.getJSON()) : '');
 				saving = true;
 				successMessage = '';
 				errorMessage = '';
@@ -427,6 +453,7 @@
 					saving = false;
 					if (result.type === 'success') {
 						successMessage = 'Page saved successfully!';
+						dirty = false;
 						await update({ reset: false });
 						// Clear success message after 3 seconds
 						setTimeout(() => {
@@ -440,7 +467,6 @@
 			}}
 		>
 			<!-- Hidden fields -->
-			<input type="hidden" name="content" value={contentJson()} />
 			<input type="hidden" name="is_new" value={data.isNew ? 'true' : 'false'} />
 			<input type="hidden" name="page_styles" value={pageStylesJson()} />
 			<input type="hidden" name="scheduled_at" value={scheduledAt} />
@@ -843,7 +869,7 @@
 					</div>
 				</details>
 
-				<Button type="submit" class="w-full" disabled={saving || !title.trim() || (status === 'scheduled' && !scheduledAt)}>
+				<Button type="submit" class="w-full" disabled={!canSave}>
 					{#if saving}
 						<Loader2 class="h-4 w-4 mr-2 animate-spin" />
 						Saving...
@@ -868,7 +894,17 @@
 					{#if hasPreviewOverlay}
 						<div class="preview-overlay" style={previewOverlayStyle()}></div>
 					{/if}
-					<div class="prose prose-lg prose-invert mx-auto max-w-4xl">
+					<div class="editor-canvas mx-auto max-w-4xl px-6">
+						<!-- Same state as the sidebar's Page Title, shown where the published title sits -->
+						<textarea
+							class="canvas-title font-display"
+							rows="1"
+							bind:value={title}
+							onkeydown={handleTitleKeydown}
+							placeholder="Post title"
+							aria-label="Post title"
+						></textarea>
+					<div class="prose prose-invert article-body max-w-none" style={previewTextColorStyle()}>
 						<EdraEditor
 							bind:editor
 							content={data.page?.content ?? undefined}
@@ -880,7 +916,9 @@
 							mediaTable="media_assets"
 							mediaBucket="media_library"
 							{customExtensions}
+							onUpdate={handleEditorUpdate}
 						/>
+					</div>
 					</div>
 				</div>
 			</main>
@@ -1202,9 +1240,62 @@
 	.editor-content {
 		flex: 1;
 		overflow-y: auto;
-		padding: 3rem 1.5rem;
+		/* Same column as the published post: max-w-4xl with px-6 inside it */
+		padding: 3rem 0;
 		background-color: var(--dashboard-bg);
 		position: relative;
+	}
+
+	.editor-canvas {
+		position: relative;
+		z-index: 1;
+	}
+
+	/* Title, styled like the published post's heading */
+	.canvas-title {
+		display: block;
+		width: 100%;
+		margin: 0 0 2rem;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+		resize: none;
+		overflow: hidden;
+		field-sizing: content;
+		text-align: center;
+		text-wrap: balance;
+		font-size: 1.875rem;
+		line-height: 1.15;
+		color: #e2e8f0;
+	}
+
+	.canvas-title::placeholder {
+		color: rgb(148 163 184 / 0.45);
+	}
+
+	.canvas-title:focus {
+		outline: none;
+		box-shadow: none;
+	}
+
+	@media (min-width: 768px) {
+		.canvas-title {
+			font-size: 3rem;
+			line-height: 1.1;
+		}
+	}
+
+	/* Room to click below the text, and the caret never sits on the bottom edge */
+	.editor-content :global(.article-body .tiptap) {
+		min-height: 60vh;
+		padding-bottom: 30vh;
+	}
+
+	/* Slash menu: never taller than the space it has */
+	:global(.slash-command-popup .svelte-renderer > div) {
+		max-height: min(20rem, 45vh, var(--slash-available-height, 20rem));
+		overflow-y: auto;
 	}
 
 	.preview-overlay {

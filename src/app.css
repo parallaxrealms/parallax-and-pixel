@@ -4,12 +4,16 @@
 /* Import component package CSS (theme tokens) */
 @import '@parallaxrealms/pxp-components/ecom/shadcn/css';
 
+/* Article typography shared by the editor and every page that renders a post */
+@import './lib/blog/article.css';
+
 /* Tell Tailwind to scan source files */
 @source "./lib/**/*.{html,js,svelte,ts}";
 @source "./routes/**/*.{html,js,svelte,ts}";
 
-/* CRITICAL: Scan component packages for Tailwind classes */
-@source "node_modules/@parallaxrealms/pxp-components/src/**/*.{html,js,svelte,ts}";
+/* CRITICAL: Scan component packages for Tailwind classes.
+   The path is relative to this file (src/), so it has to climb out first. */
+@source "../node_modules/@parallaxrealms/pxp-components/src/**/*.{html,js,svelte,ts}";
 
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';

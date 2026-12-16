@@ -1,0 +1,312 @@
+/* Article typography.
+
+   One look for post content, used by the editor canvas and by every page that
+   renders a post, so what is typed is what gets published. Put `article-body`
+   on the wrapper around <EdraEditor>, next to `prose prose-invert`.
+
+   Selectors are `.article-body .tiptap <element>` on purpose: that outranks the
+   editor package's own `.tiptap <element>` rules without needing !important. */
+
+.article-body {
+	--article-measure: 44rem; /* text column, about 70 characters a line */
+	--article-gap: 0.85em; /* space between paragraphs */
+	--article-rule: rgb(148 163 184 / 0.28);
+	--article-muted: #94a3b8;
+
+	font-family: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+	font-size: 1.0625rem;
+	line-height: 1.7;
+	text-wrap: pretty;
+}
+
+@media (min-width: 640px) {
+	.article-body {
+		font-size: 1.125rem;
+	}
+}
+
+/* Vertical rhythm.
+   Margins go one way (above), so the distance from one block to the next is
+   always the same and never depends on two margins collapsing. */
+
+.article-body .tiptap > * {
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+.article-body .tiptap > * + * {
+	margin-top: var(--article-gap);
+}
+
+/* Text sits in a narrower column; media, galleries, columns, tables and code
+   keep the full width and break out either side of it. */
+.article-body .tiptap > :is(p, h1, h2, h3, h4, ul, ol, blockquote) {
+	max-width: var(--article-measure);
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.article-body .tiptap p {
+	line-height: 1.7;
+}
+
+/* Blocks that are not text: images, video, embeds, galleries, columns, tables, code */
+.article-body
+	.tiptap
+	> :not(p, h1, h2, h3, h4, ul, ol, blockquote, hr, .ProseMirror-gapcursor, .ProseMirror-separator) {
+	margin-top: 2em;
+	margin-bottom: 2em;
+}
+
+/* Headings */
+
+.article-body .tiptap :is(h1, h2, h3) {
+	font-family: 'Playfair Display', Georgia, serif;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+.article-body .tiptap h1 {
+	font-size: clamp(1.875rem, 1.4rem + 2vw, 2.25rem);
+	line-height: 1.15;
+	margin-top: 2.2em;
+	margin-bottom: 0.5em;
+}
+
+.article-body .tiptap h2 {
+	font-size: clamp(1.5rem, 1.2rem + 1.3vw, 1.75rem);
+	line-height: 1.25;
+	margin-top: 2em;
+	margin-bottom: 0.5em;
+}
+
+.article-body .tiptap h3 {
+	font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.375rem);
+	line-height: 1.3;
+	margin-top: 1.7em;
+	margin-bottom: 0.5em;
+}
+
+.article-body .tiptap h4 {
+	font-family: inherit;
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.4;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--article-muted);
+	margin-top: 1.7em;
+	margin-bottom: 0.4em;
+}
+
+/* The heading's own bottom margin is the gap to what follows it */
+.article-body .tiptap > :is(h1, h2, h3, h4) + * {
+	margin-top: 0;
+}
+
+.article-body .tiptap > :first-child {
+	margin-top: 0;
+}
+
+/* Links */
+
+.article-body .tiptap a {
+	color: var(--accent-primary);
+	text-decoration-line: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	text-decoration-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
+	transition:
+		color 0.15s ease,
+		text-decoration-color 0.15s ease;
+}
+
+.article-body .tiptap a:hover {
+	color: var(--accent-highlight, var(--accent-primary));
+	text-decoration-color: currentColor;
+}
+
+/* Quotes */
+
+.article-body .tiptap blockquote {
+	margin-top: 1.75em;
+	margin-bottom: 1.75em;
+	padding: 0.1em 0 0.1em 1.25em;
+	border: 0;
+	font-family: 'Playfair Display', Georgia, serif;
+	font-style: italic;
+	font-weight: 500;
+	font-size: 1.25em;
+	line-height: 1.5;
+	color: inherit;
+	quotes: none;
+}
+
+.article-body .tiptap blockquote::before {
+	width: 2px;
+	border-radius: 0;
+	background-color: var(--accent-primary);
+}
+
+.article-body .tiptap blockquote p {
+	margin: 0;
+	line-height: inherit;
+}
+
+.article-body .tiptap blockquote p + p {
+	margin-top: 0.6em;
+}
+
+/* Typography plugin adds quotation marks around quoted paragraphs */
+.article-body .tiptap blockquote p::before,
+.article-body .tiptap blockquote p::after {
+	content: none;
+}
+
+.article-body .tiptap > blockquote + * {
+	margin-top: 0;
+}
+
+/* Lists */
+
+.article-body .tiptap :is(ul, ol) {
+	padding: 0 0 0 1.4em;
+}
+
+.article-body .tiptap :is(ul, ol) :is(ul, ol) {
+	margin: 0.35em 0 0;
+}
+
+.article-body .tiptap li {
+	margin: 0;
+	padding-left: 0.2em;
+}
+
+.article-body .tiptap li + li {
+	margin-top: 0.35em;
+}
+
+.article-body .tiptap li p {
+	margin: 0;
+}
+
+.article-body .tiptap li p + p {
+	margin-top: 0.5em;
+}
+
+.article-body .tiptap li::marker {
+	color: color-mix(in srgb, var(--accent-primary) 75%, var(--article-muted));
+}
+
+.article-body .tiptap ol > li::marker {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+/* Task lists: checkbox on the first line of text, no bullet indent */
+.article-body .tiptap ul[data-type='taskList'] {
+	padding-left: 0;
+}
+
+.article-body .tiptap ul[data-type='taskList'] li {
+	padding-left: 0;
+	gap: 0.6em;
+}
+
+.article-body .tiptap ul[data-type='taskList'] li > label {
+	margin: 0;
+	height: 1.7em;
+	display: flex;
+	align-items: center;
+}
+
+.article-body .tiptap ul[data-type='taskList'] input[type='checkbox'] {
+	top: 0;
+}
+
+/* Divider: a short centred rule */
+
+.article-body .tiptap hr {
+	width: 6rem;
+	margin: 3em auto;
+	border: 0;
+	border-top: 1px solid var(--article-rule);
+}
+
+.article-body .tiptap > hr + * {
+	margin-top: 0;
+}
+
+/* Code */
+
+.article-body .tiptap code:not(pre code) {
+	font-family: 'Space Mono', ui-monospace, monospace;
+	font-size: 0.875em;
+	font-weight: 400;
+	padding: 2px 5px;
+	border-radius: 2px;
+	background-color: rgb(148 163 184 / 0.14);
+	color: inherit;
+}
+
+/* Typography plugin wraps inline code in literal backticks */
+.article-body .tiptap code::before,
+.article-body .tiptap code::after {
+	content: none;
+}
+
+.article-body .tiptap .code-wrapper {
+	margin: 0;
+	font-size: 0.9em;
+	line-height: 1.6;
+}
+
+/* Tables */
+
+.article-body .tiptap table {
+	margin: 0;
+	font-size: 0.95em;
+	line-height: 1.5;
+}
+
+.article-body .tiptap table :is(td, th) {
+	padding: 0.6em 0.75em;
+}
+
+.article-body .tiptap table th {
+	font-weight: 700;
+	border-bottom-width: 2px;
+}
+
+/* Captions */
+
+.article-body .tiptap figcaption {
+	margin-top: 0.6em;
+	font-size: 0.875em;
+	line-height: 1.5;
+	text-align: center;
+	color: var(--article-muted);
+}
+
+/* Emphasis */
+
+.article-body .tiptap strong {
+	font-weight: 700;
+	color: inherit;
+}
+
+.article-body .tiptap ::selection {
+	background-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
+}
+
+/* Only while editing */
+
+.article-body .tiptap[contenteditable='true'] {
+	caret-color: var(--accent-primary);
+}
+
+.article-body .tiptap .is-empty:not(blockquote.is-empty)::before {
+	color: rgb(148 163 184 / 0.5);
+	font-style: normal;
+}

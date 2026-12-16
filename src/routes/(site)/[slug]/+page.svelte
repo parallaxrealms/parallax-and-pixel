@@ -141,7 +141,7 @@
 		<h1>{page.title}</h1>
 
 		{#if sanitizedContent}
-			<div class="prose prose-lg dark:prose-invert max-w-none">
+			<div class="prose dark:prose-invert article-body max-w-none">
 				<EdraEditor content={sanitizedContent} editable={false} />
 			</div>
 		{/if}

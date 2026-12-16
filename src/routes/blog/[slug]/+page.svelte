@@ -338,7 +338,7 @@
 
 			<!-- Title -->
 			<h1
-				class="mb-4 text-3xl font-bold text-slate-300 md:text-4xl"
+				class="font-display mb-4 text-3xl text-balance text-slate-200 md:text-5xl md:leading-[1.1]"
 			>
 				{post.title}
 			</h1>
@@ -369,7 +369,7 @@
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
-				class="prose prose-lg prose-invert lightbox-prose max-w-none"
+				class="prose prose-invert article-body lightbox-prose max-w-none"
 				class:pixel-art={pixelArt}
 				bind:this={proseEl}
 				onclick={handleProseClick}
