@@ -18,6 +18,11 @@
 	import { Input } from '$lib/components/shadcn/ui/input';
 	import { Textarea } from '$lib/components/shadcn/ui/textarea';
 	import { Button } from '$lib/components/shadcn/ui/button';
+	import {
+		validateContact,
+		CONTACT_LIMITS,
+		type ContactErrors
+	} from '@parallaxrealms/pxp-utils/contact-validate';
 	// No icons - text-only design
 
 	let { data } = $props();
@@ -44,27 +49,59 @@
 		}
 	};
 
+	// Hidden field people never see; a value here means a bot filled the form
+	let honeypot = $state('');
+	let fieldErrors = $state<ContactErrors>({});
+
+	function showError(message: string, errors: ContactErrors = {}) {
+		formStatus = 'error';
+		formMessage = message;
+		fieldErrors = errors;
+		const firstInvalid = (['name', 'email', 'message'] as const).find((field) => errors[field]);
+		if (firstInvalid) document.getElementById(firstInvalid)?.focus();
+	}
+
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
+
+		// Same rules the server applies
+		const checked = validateContact(contactForm);
+		if (!checked.ok) {
+			showError('Please fix the highlighted fields.', checked.errors);
+			return;
+		}
+
 		formStatus = 'sending';
+		fieldErrors = {};
 
 		try {
 			const response = await fetch('/api/contact', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(contactForm),
+				body: JSON.stringify({ ...checked.values, honeypot, stamp: data.contactStamp }),
 			});
 
 			if (response.ok) {
 				formStatus = 'success';
 				formMessage = "Thanks for reaching out! I'll get back to you soon.";
 				contactForm = { name: '', email: '', message: '' };
+				return;
+			}
+
+			const body = await response.json().catch(() => ({}));
+			if (body.errors) {
+				showError('Please fix the highlighted fields.', body.errors);
+			} else if (response.status === 429) {
+				showError('Too many messages for now. Please try again in a few minutes.');
+			} else if (body.reason === 'too_fast') {
+				showError('That was quick. Please wait a moment and send again.');
+			} else if (body.reason === 'expired' || body.reason === 'bad_stamp') {
+				showError('This form has expired. Reload the page and send again; your message will be kept.');
 			} else {
-				throw new Error('Failed to send message');
+				showError('Something went wrong. Please try again.');
 			}
 		} catch {
-			formStatus = 'error';
-			formMessage = 'Something went wrong. Please try again.';
+			showError('Something went wrong. Please try again.');
 		}
 	}
 
@@ -314,6 +351,19 @@
 				{/if}
 			</div>
 
+			<!-- Honeypot: off-screen and skipped by keyboard and screen readers -->
+			<div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+				<label for="website">Website</label>
+				<input
+					id="website"
+					name="website"
+					type="text"
+					tabindex="-1"
+					autocomplete="off"
+					bind:value={honeypot}
+				/>
+			</div>
+
 			<div class="space-y-6">
 				<div>
 					<Label for="name" class="text-slate-300">Name</Label>
@@ -322,9 +372,16 @@
 						type="text"
 						bind:value={contactForm.name}
 						required
+						maxlength={CONTACT_LIMITS.nameMax}
+						autocomplete="name"
+						aria-invalid={fieldErrors.name ? 'true' : undefined}
+						aria-describedby={fieldErrors.name ? 'name-error' : undefined}
 						class="mt-1"
 						placeholder="Your name"
 					/>
+					{#if fieldErrors.name}
+						<p id="name-error" class="mt-1 text-sm text-red-500">{fieldErrors.name}</p>
+					{/if}
 				</div>
 
 				<div>
@@ -334,9 +391,16 @@
 						type="email"
 						bind:value={contactForm.email}
 						required
+						maxlength={CONTACT_LIMITS.emailMax}
+						autocomplete="email"
+						aria-invalid={fieldErrors.email ? 'true' : undefined}
+						aria-describedby={fieldErrors.email ? 'email-error' : undefined}
 						class="mt-1"
 						placeholder="your@email.com"
 					/>
+					{#if fieldErrors.email}
+						<p id="email-error" class="mt-1 text-sm text-red-500">{fieldErrors.email}</p>
+					{/if}
 				</div>
 
 				<div>
@@ -347,10 +411,16 @@
 						id="message"
 						bind:value={contactForm.message}
 						required
+						maxlength={CONTACT_LIMITS.messageMax}
+						aria-invalid={fieldErrors.message ? 'true' : undefined}
+						aria-describedby={fieldErrors.message ? 'message-error' : undefined}
 						rows={5}
 						class="mt-1 resize-none"
 						placeholder="Tell me about your project..."
 					/>
+					{#if fieldErrors.message}
+						<p id="message-error" class="mt-1 text-sm text-red-500">{fieldErrors.message}</p>
+					{/if}
 				</div>
 
 				<Button

@@ -11,12 +11,16 @@
  * Used for: Transactional emails (welcome, reset password, order confirmation, etc.)
  */
 
-// pxp-utils only exposes the api-auth barrel (no deep route subpaths in its exports map);
-// the barrel re-exports the same handlers as handleTemplatesGet/handleTemplatesPost.
-export {
-	handleTemplatesGet as GET,
-	handleTemplatesPost as POST
+// pxp-utils only exposes the api-auth barrel (no deep route subpaths in its exports map).
+// The factories take this site's branding so previews match what is sent.
+import {
+	createTemplatesGetHandler,
+	createTemplatesPostHandler
 } from '@parallaxrealms/pxp-utils/api-auth';
+import { emailBranding } from '$lib/server/contact';
+
+export const GET = createTemplatesGetHandler({ branding: emailBranding });
+export const POST = createTemplatesPostHandler({ branding: emailBranding });
 
 /**
  * Usage Examples:

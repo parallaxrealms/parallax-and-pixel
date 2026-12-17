@@ -1,5 +1,6 @@
 import type { PageServerLoad } from './$types';
 import type { Page } from '@parallaxrealms/pxp-types/edda';
+import { contactService } from '$lib/server/contact';
 
 export const load: PageServerLoad = async ({ locals, parent }) => {
 	// Get parent layout data (includes navbarLinks, website)
@@ -17,6 +18,8 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 
 	return {
 		...parentData,
-		pages: (pages || []) as Page[]
+		pages: (pages || []) as Page[],
+		// Signed timestamp the contact form sends back (spam protection)
+		contactStamp: contactService.issueStamp()
 	};
 };
