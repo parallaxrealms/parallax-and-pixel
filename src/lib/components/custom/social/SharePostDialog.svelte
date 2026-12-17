@@ -31,7 +31,10 @@
 	let scheduledAt = $state('');
 	let scheduling = $state(false);
 
-	let enabledIntegrations = $derived(integrations.filter((i) => i.is_enabled && i.has_credentials));
+	// Rows for a platform that is no longer supported are ignored
+	let enabledIntegrations = $derived(
+		integrations.filter((i) => i.is_enabled && i.has_credentials && i.platform in PLATFORM_CONFIGS)
+	);
 	let enabledPlatforms = $derived([...new Set(enabledIntegrations.map((i) => i.platform))]);
 
 	let charLimit = $derived(() => {

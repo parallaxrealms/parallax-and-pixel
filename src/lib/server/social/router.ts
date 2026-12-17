@@ -4,14 +4,12 @@ import { postToDiscord } from './discord';
 import { postToBluesky } from './bluesky';
 import { postToInstagram } from './instagram';
 import { postToFacebook } from './facebook';
-import { postToTiktok } from './tiktok';
 
 const platformPosters: Record<SocialPlatform, PlatformPoster> = {
 	discord: postToDiscord,
 	bluesky: postToBluesky,
 	instagram: postToInstagram,
-	facebook: postToFacebook,
-	tiktok: postToTiktok
+	facebook: postToFacebook
 };
 
 export async function postToPlatform(
@@ -20,6 +18,10 @@ export async function postToPlatform(
 	payload: PostPayload
 ): Promise<PostResult> {
 	const poster = platformPosters[platform];
+	// A stored integration can name a platform that has since been removed
+	if (!poster) {
+		return { success: false, error: `Posting to ${platform} is not supported` };
+	}
 	return poster(credentials, payload);
 }
 

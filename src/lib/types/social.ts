@@ -1,6 +1,6 @@
 // Social Media Posting Types
 
-export type SocialPlatform = 'discord' | 'bluesky' | 'instagram' | 'facebook' | 'tiktok';
+export type SocialPlatform = 'discord' | 'bluesky' | 'instagram' | 'facebook';
 
 export interface SocialIntegration {
 	id: string;
@@ -99,17 +99,11 @@ export interface FacebookCredentials {
 	page_id: string;
 }
 
-export interface TikTokCredentials {
-	access_token: string;
-	open_id: string;
-}
-
 export type PlatformCredentials =
 	| DiscordCredentials
 	| BlueskyCredentials
 	| InstagramCredentials
-	| FacebookCredentials
-	| TikTokCredentials;
+	| FacebookCredentials;
 
 export interface PlatformConfig {
 	name: string;
@@ -151,14 +145,6 @@ export const PLATFORM_CONFIGS: Record<SocialPlatform, PlatformConfig> = {
 		color: '#1877F2',
 		maxChars: 63206,
 		supportsImages: true,
-		requiresOAuth: true
-	},
-	tiktok: {
-		name: 'TikTok',
-		icon: 'tiktok',
-		color: '#000000',
-		maxChars: 2200,
-		supportsImages: false,
 		requiresOAuth: true
 	}
 };
