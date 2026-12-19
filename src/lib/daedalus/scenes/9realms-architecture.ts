@@ -37,7 +37,6 @@ export const nineRealmsArchitectureScene: SceneDoc = {
 			{ id: 'auth', label: 'Auth & RLS', group: 'Security', color: C.security, panel: '**Supabase Auth** (magic-link + OAuth) + **Row-Level Security**, team roles, a `hooks.server.ts` guard.' },
 			{ id: 'supabase', label: 'Supabase / Postgres', group: 'Data', color: C.data, panel: '**System of record** — the `nine` schema (renamed from `odin`). Multi-tenant via `site_id`; cache-first JSON loading.' },
 			{ id: 'storage', label: 'Supabase Storage', group: 'Data', color: C.data, panel: '**Object storage** — the `9realms` bucket for media/assets.' },
-			{ id: 'bifrost', label: 'Bifrost Daemon', group: 'Agents', color: C.agents, panel: '**The agent substrate** — hosts the realm-agents. Reached from the dashboard over `/api/bifrost/*` (BIFROST mode + Discord).', link: { sceneId: 'bifrost-client', label: 'Open Bifrost client' } },
 			{ id: 'satori', label: 'Satori Agent', group: 'Agents', color: C.agents, panel: '**The live agent** (PM / briefer). Model tier ladder FREE → HAIKU → SONNET → OPUS, budget-aware.' },
 			{ id: 'hel1', label: 'satori-daemon-hel1', group: 'Infra', color: C.infra, panel: '**Hetzner CPX32** hosting the autonomous agents. Tailscale mesh to midgard. Distinct from the production web box.' },
 			{ id: 'stripe', label: 'Stripe / Square', group: 'Payments', color: C.payments, panel: '**Dual-path payments** (intentionally leaky abstraction). Invoices, checkout, subscriptions.' },
@@ -63,9 +62,7 @@ export const nineRealmsArchitectureScene: SceneDoc = {
 			{ source: 'api', target: 'supabase', kind: 'data', label: 'SQL', animated: true },
 			{ source: 'api', target: 'storage', kind: 'data', label: 'objects' },
 			{ source: 'auth', target: 'supabase', kind: 'data', label: 'RLS' },
-			{ source: 'dashboard', target: 'bifrost', kind: 'async', label: '/api/bifrost/*', animated: true },
-			{ source: 'hel1', target: 'bifrost', kind: 'dep', label: 'hosts' },
-			{ source: 'bifrost', target: 'satori', kind: 'dep', label: 'runs' },
+			{ source: 'hel1', target: 'satori', kind: 'dep', label: 'hosts' },
 			{ source: 'api', target: 'stripe', kind: 'sync', label: 'HTTPS' },
 			{ source: 'midgard', target: 'otel', kind: 'event', label: 'spans' },
 			{ source: 'hel1', target: 'otel', kind: 'event', label: 'spans' }

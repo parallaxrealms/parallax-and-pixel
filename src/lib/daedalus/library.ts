@@ -5,8 +5,6 @@ import { browser } from '$app/environment';
 import type { SceneDoc } from './schema';
 import { nineRealmsStackScene } from './scenes/9realms-stack';
 import { nineRealmsArchitectureScene } from './scenes/9realms-architecture';
-import { bifrostClientScene } from './scenes/bifrost-client';
-import { piAgentCoreScene } from './scenes/pi-agent-core';
 import { frontendStackScene } from './scenes/stack-frontend';
 import { databaseStackScene } from './scenes/stack-database';
 import { authStackScene } from './scenes/stack-auth';
@@ -275,7 +273,7 @@ const INLINE_SAMPLE_SCENES: SceneDoc[] = [
 			scalar: {
 				value: 72,
 				unit: '%',
-				label: 'satori-daemon-hel1',
+				label: 'daemon-host-hel1',
 				min: 0,
 				max: 100,
 				thresholds: [
@@ -369,16 +367,13 @@ const INLINE_SAMPLE_SCENES: SceneDoc[] = [
 			nodes: [
 				{ id: 'web', label: 'Web App', color: '#4d7cff' },
 				{ id: 'api', label: 'API', color: '#14b8a6' },
-				{ id: 'bifrost', label: 'Bifrost Daemon', color: '#a855f7' },
 				{ id: 'db', label: 'Postgres', color: '#f5a623' },
 				{ id: 'storage', label: 'Storage', color: '#f43f5e' }
 			],
 			edges: [
 				{ source: 'web', target: 'api', kind: 'sync' },
 				{ source: 'api', target: 'db', kind: 'data' },
-				{ source: 'api', target: 'storage', kind: 'data' },
-				{ source: 'api', target: 'bifrost', kind: 'async', animated: true },
-				{ source: 'bifrost', target: 'db', kind: 'data' }
+				{ source: 'api', target: 'storage', kind: 'data' }
 			]
 		}
 	},
@@ -400,8 +395,7 @@ const INLINE_SAMPLE_SCENES: SceneDoc[] = [
 				{ id: 'agents', label: 'Agents', color: '#f5a623' },
 				{ id: 'studio', label: 'Studio', color: '#a855f7' },
 				{ id: 'library', label: 'Library', color: '#a855f7' },
-				{ id: 'satori', label: 'Satori', color: '#f5a623' },
-				{ id: 'mimir', label: 'Mimir', color: '#f5a623' }
+				{ id: 'satori', label: 'Satori', color: '#f5a623' }
 			],
 			edges: [
 				{ source: 'dashboard', target: 'realms' },
@@ -409,8 +403,7 @@ const INLINE_SAMPLE_SCENES: SceneDoc[] = [
 				{ source: 'dashboard', target: 'agents' },
 				{ source: 'daedalus', target: 'studio' },
 				{ source: 'daedalus', target: 'library' },
-				{ source: 'agents', target: 'satori' },
-				{ source: 'agents', target: 'mimir' }
+				{ source: 'agents', target: 'satori' }
 			]
 		}
 	},
@@ -429,8 +422,8 @@ const INLINE_SAMPLE_SCENES: SceneDoc[] = [
 				axes: ['Reasoning', 'Speed', 'Cost', 'Tool Use', 'Recall', 'Safety'],
 				max: 5,
 				series: [
-					{ id: 's0', name: 'Satori', color: '#4d7cff', values: [4.6, 3.2, 2.8, 4.4, 4.0, 4.8] },
-					{ id: 's1', name: 'Mimir', color: '#f5a623', values: [3.8, 4.6, 4.2, 3.4, 4.5, 3.9] }
+					{ id: 's0', name: 'Agent A', color: '#4d7cff', values: [4.6, 3.2, 2.8, 4.4, 4.0, 4.8] },
+					{ id: 's1', name: 'Agent B', color: '#f5a623', values: [3.8, 4.6, 4.2, 3.4, 4.5, 3.9] }
 				]
 			}
 		}
@@ -441,8 +434,6 @@ const INLINE_SAMPLE_SCENES: SceneDoc[] = [
 const ATLAS_SCENES: SceneDoc[] = [
 	nineRealmsStackScene,
 	nineRealmsArchitectureScene,
-	bifrostClientScene,
-	piAgentCoreScene,
 	// Full stack atlas (drill-down per 9realms-stack layer)
 	frontendStackScene,
 	databaseStackScene,

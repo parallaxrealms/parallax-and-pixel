@@ -75,9 +75,7 @@
 
 	let { supabase = null }: { supabase?: SupabaseClient | null } = $props();
 
-	// PxP MVP port: local no-op fullscreen stub. The 9realms build shared a global
-	// chatFullscreen store with BifrostChat ($lib/stores/chatFullscreen.svelte),
-	// which doesn't exist in PxP. Here fullscreen is component-local — the `.studio`
+	// Fullscreen is component-local — the `.studio`
 	// `.fullscreen` class still expands the viewer within the dashboard panel.
 	let isFullscreenState = $state(false);
 	function setFullscreen(v: boolean) {
@@ -139,7 +137,7 @@
 	}
 
 	// Leaving the Studio (mode switch / nav) must never strand the dashboard in
-	// fullscreen — mirror BifrostChat's reset-on-destroy.
+	// fullscreen — reset on destroy.
 	$effect(() => () => setFullscreen(false));
 
 	async function refresh() {

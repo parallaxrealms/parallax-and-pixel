@@ -51,13 +51,6 @@ export const SERVICE_REGISTRY: ServiceConfig[] = [
 		statusUrl: 'https://dialupdungeon.com'
 	},
 	{
-		id: 'bifrost-daemon',
-		name: 'Bifrost Daemon',
-		checkType: 'credential-check',
-		checkUrl: 'bifrost-daemon',
-		requiresEnv: ['PUBLIC_BIFROST_DAEMON_URL']
-	},
-	{
 		id: 'supabase',
 		name: 'Supabase',
 		checkType: 'status-api',

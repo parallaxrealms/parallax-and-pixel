@@ -13,7 +13,7 @@ import { env } from '$env/dynamic/private';
  *   GLANCES_PASSWORD       — basic-auth password (shared across servers)
  *   GLANCES_YGG_URL        — full base URL e.g. https://stats.ygg.yggdrasil.quest:61208
  *   GLANCES_MIDGARD_URL    — full base URL e.g. https://stats.drasil.yggdrasil.quest:61208
- *   GLANCES_HEL1_URL       — full base URL for the Bifrost daemon host
+ *   GLANCES_HEL1_URL       — full base URL for the HEL1 agent host
  *
  * Add more servers by adding GLANCES_<ID>_URL.
  */

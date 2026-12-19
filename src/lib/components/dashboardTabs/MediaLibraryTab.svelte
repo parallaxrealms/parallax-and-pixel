@@ -17,6 +17,7 @@
 		RefreshCw,
 		Image as ImgIcon,
 		Video,
+		Music,
 		Copy,
 		Trash2,
 		Check
@@ -105,6 +106,12 @@
 		} finally {
 			isLoading = false;
 		}
+	}
+
+	function isAudio(it: MediaItem): boolean {
+		return (
+			!!it.contentType?.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|flac)$/i.test(it.name)
+		);
 	}
 
 	function toggleSelect(id: string) {
@@ -322,6 +329,8 @@
 									/>
 								{:else if it.type === 'video'}
 									<Video class="m-2 h-8 w-8 text-slate-400" />
+								{:else if isAudio(it)}
+									<Music class="m-2 h-8 w-8 text-slate-400" />
 								{:else}
 									<ImgIcon class="m-2 h-8 w-8 text-slate-400" />
 								{/if}
@@ -371,6 +380,15 @@
 								/>
 							{:else if it.type === 'video'}
 								<video src={it.publicUrl} class="h-full w-full object-cover" muted></video>
+							{:else if isAudio(it)}
+								<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+								<div
+									class="flex h-full flex-col items-center justify-center gap-3 p-2"
+									onclick={(e: MouseEvent) => e.stopPropagation()}
+								>
+									<Music class="h-10 w-10 text-slate-400" />
+									<audio src={it.publicUrl} controls preload="none" class="w-full"></audio>
+								</div>
 							{:else}
 								<div class="flex h-full items-center justify-center">
 									<ImgIcon class="h-10 w-10 text-slate-400" />
@@ -461,7 +479,7 @@
 			<div>
 				<input
 					type="file"
-					accept="image/*,video/*"
+					accept="image/*,video/*,audio/*"
 					multiple
 					onchange={(e: Event) => (filesToUpload = (e.target as HTMLInputElement).files)}
 					class="w-full border border-slate-700 bg-slate-900 p-2 text-sm text-slate-300 file:mr-3 file:border-0 file:bg-slate-800 file:px-3 file:py-1 file:text-sm file:text-slate-300"

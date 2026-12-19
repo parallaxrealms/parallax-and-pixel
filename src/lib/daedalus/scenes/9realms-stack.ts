@@ -41,7 +41,6 @@ export const nineRealmsStackScene: SceneDoc = {
 
 - SvelteKit \`+page.server.ts\` / form actions / \`/api/*\` endpoints
 - \`@parallaxrealms/api-core\`, \`api-auth\`, \`api-ecom\` — the factory-handler packages
-- \`/api/bifrost/*\` HTTPS surface to the agent daemon
 - Server-side adapters keep secrets off the client`,
 				link: { sceneId: '9realms-architecture' }
 			},
@@ -91,7 +90,7 @@ export const nineRealmsStackScene: SceneDoc = {
 				panel: `**The boxes.**
 
 - **midgard** — production sites (this dashboard, satoridigital.io)
-- **satori-daemon-hel1** (CPX32) — hosts the autonomous agents (Bifrost)
+- **satori-daemon-hel1** (CPX32) — hosts the autonomous agents
 - **Tailscale** mesh ties them together; bootstrap-then-close-public-SSH`,
 				link: { sceneId: 'stack-compute' }
 			},
@@ -135,15 +134,13 @@ export const nineRealmsStackScene: SceneDoc = {
 			{
 				id: 'agents',
 				label: 'AI Agents',
-				sublabel: 'Bifrost daemon · Satori · model tiering',
+				sublabel: 'Agent daemon · Satori · model tiering',
 				color: '#a855f7',
 				panel: `**The autonomous layer.**
 
-- **Bifrost** daemon (on satori-daemon-hel1) hosts the realm-agents
-- **Satori** is the live agent today (PM / briefer); reached via the BIFROST mode + Discord
-- Model tier ladder: **FREE → HAIKU → SONNET → OPUS**, budget- and key-aware
-- Mythological sub-agent naming (\`satori-mushin\`, \`mimir-urd\`, …)`,
-				link: { sceneId: 'bifrost-client', label: 'Bifrost internals' }
+- The agent daemon (on satori-daemon-hel1) hosts the realm-agents
+- **Satori** is the live agent today (PM / briefer); reached via Discord
+- Model tier ladder: **FREE → HAIKU → SONNET → OPUS**, budget- and key-aware`
 			},
 			{
 				id: 'integrations',

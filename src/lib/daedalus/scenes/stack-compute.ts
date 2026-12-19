@@ -50,7 +50,7 @@ export const computeStackScene: SceneDoc = {
 				color: C.host,
 				panel: `**The agent host** (Hetzner CPX32).
 
-- Hosts the autonomous agents (the Bifrost daemon)
+- Hosts the autonomous agents (the agent daemon)
 - Public SSH is closed — reached over Tailscale
 - Distinct from the web box on purpose`
 			},
@@ -87,14 +87,12 @@ export const computeStackScene: SceneDoc = {
 			},
 			{
 				id: 'daemon',
-				label: 'Bifrost daemon',
+				label: 'Agent daemon',
 				group: 'workloads',
 				color: C.agents,
 				panel: `**What the agent host runs.**
 
-- The Bifrost daemon hosting the realm-agents
-- Reached from the dashboard over \`/api/bifrost/*\``,
-				link: { sceneId: 'bifrost-client', label: 'Bifrost internals' }
+- The agent daemon hosting the realm-agents`
 			}
 		],
 		edges: [

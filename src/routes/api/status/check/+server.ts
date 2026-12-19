@@ -7,7 +7,7 @@ import { SERVICE_REGISTRY, type ServiceConfig, type ServiceHealth, type ServiceS
 import { requireAdmin } from '$lib/server/admin-guard';
 
 // `$env/dynamic/private` intentionally EXCLUDES PUBLIC_-prefixed vars, so a
-// service whose `requiresEnv` names a PUBLIC_ var (e.g. PUBLIC_BIFROST_DAEMON_URL)
+// service whose `requiresEnv` names a PUBLIC_ var (e.g. PUBLIC_SITE_URL)
 // would always read undefined here and be reported 'unknown'. Merge both scopes
 // (they're disjoint) so credential checks can gate on either.
 const env: Record<string, string | undefined> = { ...publicEnv, ...privateEnv };
@@ -123,15 +123,6 @@ async function checkCredential(config: ServiceConfig): Promise<ServiceStatus> {
 			url = `${v('GLANCES_HEL1_URL')}/api/4/status`;
 			headers['Authorization'] = basicAuth(v('GLANCES_USERNAME'), v('GLANCES_PASSWORD'));
 			break;
-		case 'bifrost-daemon': {
-			const daemonUrl = env.PUBLIC_BIFROST_DAEMON_URL;
-			// Treat 'mock'/empty as not-configured.
-			if (!daemonUrl || daemonUrl === 'mock') {
-				return unknown();
-			}
-			url = `${daemonUrl}/health`;
-			break;
-		}
 		default:
 			// No request builder for this id — can't check it.
 			return unknown();

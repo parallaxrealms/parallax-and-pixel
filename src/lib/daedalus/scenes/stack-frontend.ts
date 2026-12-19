@@ -53,8 +53,7 @@ export const frontendStackScene: SceneDoc = {
 				panel: `**Data-driven navigation chrome.**
 
 - The sidebar is decomposed into a handful of components, driven from the navigation config
-- Navigation tree + command registry are config, not hard-coded markup
-- BIFROST is the exception — full-width, no sidebar, a top tab bar instead`
+- Navigation tree + command registry are config, not hard-coded markup`
 			},
 			{
 				id: 'mode-route',
@@ -72,9 +71,9 @@ export const frontendStackScene: SceneDoc = {
 				label: 'Operational modes',
 				group: 'routing',
 				color: C.routing,
-				panel: `**Seven active + two locked realms.**
+				panel: `**Five active + two locked realms.**
 
-- ODIN (home/root) · SATORI · VULCAN · THOTH · MIMIR · HEIMDALL · BIFROST
+- ODIN (home/root) · SATORI · VULCAN · THOTH · HEIMDALL
 - \`realm8\` / \`realm9\` are locked "???" placeholders
 - Each mode is a branch off ODIN, reachable from the home hub`
 			},
@@ -86,7 +85,6 @@ export const frontendStackScene: SceneDoc = {
 				panel: `**Per-mode visual identity via CSS tokens.**
 
 - \`--mode-*\` CSS custom properties skin each realm
-- BIFROST's \`.theme-bifrost\` hue-cycles a \`--bifrost-hue\` (rainbow bridge)
 - Sharp edges, compact density — see the design system`
 			},
 			{

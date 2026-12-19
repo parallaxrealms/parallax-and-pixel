@@ -53,15 +53,15 @@
 
 	// The admin dashboard tabs the user can pick as their landing tab.
 	const TAB_OPTIONS = [
-		'home', 'website', 'media', 'social', 'telemetry', 'audit', 'tools',
-		'daedalus', 'tasks', 'calendar', 'notes', 'finances', 'bifrost',
+		'home', 'website', 'media', 'social', 'telemetry', 'audit', 'tools', 'media-dl',
+		'daedalus', 'tasks', 'calendar', 'notes', 'finances',
 		'status', 'email', 'settings', 'users'
 	];
 	const TAB_LABELS: Record<string, string> = {
 		home: 'Dashboard', website: 'Pages', media: 'Media', social: 'Social',
-		telemetry: 'Telemetry', audit: 'Audit', tools: 'Tools', daedalus: 'Daedalus',
+		telemetry: 'Telemetry', audit: 'Audit', tools: 'Tools', 'media-dl': 'Media Grabber', daedalus: 'Daedalus',
 		tasks: 'Tasks', calendar: 'Calendar', notes: 'Notes', finances: 'Finances',
-		bifrost: 'Bifrost', status: 'Status', email: 'Email', settings: 'Settings', users: 'Users'
+		status: 'Status', email: 'Email', settings: 'Settings', users: 'Users'
 	};
 
 	let loading = $state(true);

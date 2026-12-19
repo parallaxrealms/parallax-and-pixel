@@ -9,7 +9,7 @@
 	import DashboardNav from '$lib/components/custom/nav/DashboardNav.svelte';
 	import StatusBar from '$lib/components/dashboard/StatusBar.svelte';
 	import { Button } from '@parallaxrealms/pxp-components';
-	import { Home, ArrowLeft, FileText, Image, Share2, Activity, Gauge, Wrench, Shapes, ListTodo, CalendarDays, StickyNote, Landmark, Bot, Mail, Settings, Users, Globe, Briefcase, ServerCog, ShieldCheck, KeyRound, Signal, LayoutTemplate } from 'lucide-svelte';
+	import { Home, ArrowLeft, FileText, Image, Share2, Activity, Gauge, Wrench, Shapes, ListTodo, CalendarDays, StickyNote, Landmark, Mail, Settings, Users, Globe, Briefcase, ServerCog, ShieldCheck, KeyRound, Signal, LayoutTemplate, Clapperboard } from 'lucide-svelte';
 	import { createSidebarConfig } from '@parallaxrealms/pxp-utils/core';
 	import type { SidebarItem } from '@parallaxrealms/pxp-types/core';
 
@@ -36,7 +36,11 @@
 		if (browser && data.dashboardData?.userSettings && !preferencesLoaded) {
 			const settings = data.dashboardData.userSettings as Record<string, string>;
 
-			if (settings.default_tab && settings.default_tab !== $selectedTab) {
+			// Ignore a saved default that points at a tab which no longer exists.
+			const known = NAV_ITEMS.flatMap((i) => [i, ...(i.children ?? [])]).some(
+				(i) => i.tabId === settings.default_tab
+			);
+			if (known && settings.default_tab !== $selectedTab) {
 				selectedTab.set(settings.default_tab);
 			}
 
@@ -162,6 +166,7 @@
 			adminOnly: false,
 			children: [
 				{ id: 'tools', label: 'Generators', icon: KeyRound, tabId: 'tools', adminOnly: true },
+				{ id: 'media-dl', label: 'Media Grabber', icon: Clapperboard, tabId: 'media-dl', adminOnly: true },
 				{ id: 'daedalus', label: 'Daedalus', icon: Shapes, tabId: 'daedalus', adminOnly: true },
 				{ id: 'audit', label: 'Audit', icon: Gauge, tabId: 'audit', adminOnly: true },
 				{ id: 'mockups', label: 'Mockups', icon: LayoutTemplate, tabId: 'mockups', adminOnly: true }
@@ -175,8 +180,7 @@
 			children: [
 				{ id: 'telemetry', label: 'Telemetry', icon: Activity, tabId: 'telemetry', adminOnly: true },
 				{ id: 'status', label: 'Status', icon: Signal, tabId: 'status', adminOnly: true },
-				{ id: 'email', label: 'Email', icon: Mail, tabId: 'email', adminOnly: true },
-				{ id: 'bifrost', label: 'Bifrost', icon: Bot, tabId: 'bifrost', adminOnly: true }
+				{ id: 'email', label: 'Email', icon: Mail, tabId: 'email', adminOnly: true }
 			]
 		},
 		{

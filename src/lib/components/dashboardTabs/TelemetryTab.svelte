@@ -47,7 +47,7 @@
 	const servers = [
 		{ id: 'ygg', name: 'YGG', role: 'Development', icon: TreePine },
 		{ id: 'midgard', name: 'MIDGARD', role: 'Production', icon: Shield },
-		{ id: 'hel1', name: 'HEL1', role: 'Bifrost Daemon', icon: Brain }
+		{ id: 'hel1', name: 'HEL1', role: 'Agent Host', icon: Brain }
 	];
 
 	let snapshots = $state<Record<string, ServerSnapshot | null>>({

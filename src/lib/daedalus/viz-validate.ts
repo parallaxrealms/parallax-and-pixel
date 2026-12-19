@@ -78,7 +78,7 @@ function isLowVariance(values: number[]): boolean {
  * Pure structural worthiness check. Rejects degenerate scenes regardless of the
  * authoring model's judgment. Returns `{ ok:true }` for any primitive without a
  * specific degeneracy rule (e.g. graph/tree/heatmap/etc.) — those carry their own
- * shape constraints elsewhere and are not part of the Mimir-inline guardrail.
+ * shape constraints elsewhere and are not part of the inline-viz guardrail.
  */
 export function validateVizWorthiness(doc: SceneDoc): WorthinessResult {
 	const d: VizData = doc?.data ?? {};
@@ -173,7 +173,7 @@ export function validateVizWorthiness(doc: SceneDoc): WorthinessResult {
 
 		default:
 			// Other primitives (stat/graph/tree/heatmap/sankey/timeline/treemap/stack)
-			// carry no Mimir-inline degeneracy rule — accept structurally.
+			// carry no inline-viz degeneracy rule — accept structurally.
 			return { ok: true };
 	}
 }

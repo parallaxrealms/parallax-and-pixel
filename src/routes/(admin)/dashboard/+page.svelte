@@ -9,13 +9,13 @@
 	import TelemetryTab from '$lib/components/dashboardTabs/TelemetryTab.svelte';
 	import AuditTab from '$lib/components/dashboardTabs/AuditTab.svelte';
 	import MockupsTab from '$lib/components/dashboardTabs/MockupsTab.svelte';
+	import MediaGrabberTab from '$lib/components/dashboardTabs/MediaGrabberTab.svelte';
 	import ToolsTab from '$lib/components/dashboardTabs/ToolsTab.svelte';
 	import DaedalusTab from '$lib/components/dashboardTabs/DaedalusTab.svelte';
 	import TasksTab from '$lib/components/dashboardTabs/TasksTab.svelte';
 	import CalendarTab from '$lib/components/dashboardTabs/CalendarTab.svelte';
 	import NotesTab from '$lib/components/dashboardTabs/NotesTab.svelte';
 	import FinancesTab from '$lib/components/dashboardTabs/FinancesTab.svelte';
-	import BifrostTab from '$lib/components/dashboardTabs/BifrostTab.svelte';
 	import ServiceStatusTab from '$lib/components/dashboardTabs/ServiceStatusTab.svelte';
 	import EmailTab from '$lib/components/dashboardTabs/EmailTab.svelte';
 	import SettingsTab from '$lib/components/dashboardTabs/SettingsTab.svelte';
@@ -74,6 +74,10 @@
 				<div>
 					<ToolsTab {supabase} />
 				</div>
+			{:else if $selectedTab === 'media-dl'}
+				<div>
+					<MediaGrabberTab {supabase} />
+				</div>
 			{:else if $selectedTab === 'daedalus'}
 				<div>
 					<DaedalusTab {supabase} />
@@ -93,10 +97,6 @@
 			{:else if $selectedTab === 'finances'}
 				<div>
 					<FinancesTab {supabase} />
-				</div>
-			{:else if $selectedTab === 'bifrost'}
-				<div>
-					<BifrostTab {supabase} />
 				</div>
 			{:else if $selectedTab === 'status'}
 				<div>
